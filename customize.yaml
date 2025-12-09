@@ -1,0 +1,15 @@
+# Entity Customization
+# Customize entity names, icons, and other attributes
+
+# Example customizations:
+# sensor.temperature_living_room:
+#   friendly_name: "Living Room Temperature"
+#   icon: mdi:thermometer
+#
+# light.bedroom:
+#   friendly_name: "Bedroom Light"
+#   icon: mdi:lightbulb
+#
+# switch.coffee_maker:
+#   friendly_name: "Coffee Maker"
+#   icon: mdi:coffee

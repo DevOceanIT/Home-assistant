@@ -1,0 +1,60 @@
+# Home Assistant Git Ignore
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.sqlite
+
+# Secrets
+secrets.yaml
+
+# Temporary files
+*.pid
+*.xml
+*.csr
+*.crt
+*.key
+OZW_Log.txt
+
+# Directories
+.storage/
+.cloud/
+.google.token
+deps/
+tts/
+www/
+blueprints/
+custom_components/
+.vscode/
+__pycache__/
+*.pyc
+
+# Home Assistant specific
+home-assistant.log
+home-assistant_v2.db
+*.uuid
+known_devices.yaml
+ip_bans.yaml
+
+# Backup files
+*.backup
+backups/
+*.db-shm
+*.db-wal
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Certificate files
+*.pem
+
+# Node
+node_modules/

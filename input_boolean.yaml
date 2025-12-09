@@ -1,0 +1,20 @@
+# Input Booleans
+# Toggle switches for automations
+
+# Example input booleans:
+# guest_mode:
+#   name: Guest Mode
+#   icon: mdi:account-multiple
+#
+# vacation_mode:
+#   name: Vacation Mode
+#   icon: mdi:beach
+#
+# sleep_mode:
+#   name: Sleep Mode
+#   icon: mdi:sleep
+#
+# automation_enabled:
+#   name: Enable Automations
+#   initial: true
+#   icon: mdi:robot

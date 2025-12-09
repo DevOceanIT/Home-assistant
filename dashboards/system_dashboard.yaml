@@ -1,0 +1,110 @@
+# System Dashboard
+# This is an example dashboard focusing on system monitoring
+
+title: System
+icon: mdi:monitor-dashboard
+
+views:
+  - title: System Status
+    path: system
+    icon: mdi:information-outline
+    badges: []
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: |
+              ## 🏠 Home Assistant System
+              Monitor your system health and backups
+
+          - type: entities
+            title: System Information
+            show_header_toggle: false
+            entities:
+              - entity: sensor.current_version
+                name: Version
+                icon: mdi:information
+              - entity: sensor.uptime
+                name: Uptime
+                icon: mdi:clock
+              - entity: sensor.database_size
+                name: Database Size
+                icon: mdi:database
+
+          - type: entities
+            title: System Resources
+            show_header_toggle: false
+            entities:
+              - entity: sensor.processor_use
+                name: CPU Usage
+                icon: mdi:cpu-64-bit
+              - entity: sensor.memory_use_percent
+                name: Memory Usage
+                icon: mdi:memory
+              - entity: sensor.disk_use_percent
+                name: Disk Usage
+                icon: mdi:harddisk
+              - entity: sensor.load_1m
+                name: Load (1m)
+              - entity: sensor.load_5m
+                name: Load (5m)
+              - entity: sensor.load_15m
+                name: Load (15m)
+
+          - type: entities
+            title: Statistics
+            show_header_toggle: false
+            entities:
+              - entity: sensor.device_count
+                name: Total Devices
+                icon: mdi:devices
+              - entity: sensor.automation_count
+                name: Total Automations
+                icon: mdi:robot
+              - entity: sensor.lights_on_count
+                name: Lights On
+                icon: mdi:lightbulb
+
+          - type: entities
+            title: Quick Actions
+            show_header_toggle: false
+            entities:
+              - entity: script.manual_backup
+                name: Manual Backup
+                icon: mdi:backup-restore
+              - entity: script.reload_automations
+                name: Reload Automations
+                icon: mdi:reload
+              - entity: script.system_status
+                name: System Status
+                icon: mdi:information
+
+  - title: Backups
+    path: backups
+    icon: mdi:backup-restore
+    badges: []
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: |
+              ## 💾 Backup Management
+              **Daily backups** run at 3:00 AM automatically.
+
+              Monitor your backups here and trigger manual backups when needed.
+
+          - type: button
+            name: Create Manual Backup
+            icon: mdi:backup-restore
+            tap_action:
+              action: call-service
+              service: script.manual_backup
+
+          - type: markdown
+            content: |
+              ### Backup Best Practices
+              - ✅ Backups run daily at 3:00 AM
+              - ✅ Notifications sent on success/failure
+              - ⚠️ Check backups weekly
+              - ⚠️ Store backups off-site periodically
+              - 💡 Test restore procedure quarterly

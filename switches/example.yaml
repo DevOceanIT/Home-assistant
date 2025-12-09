@@ -1,0 +1,16 @@
+# Switches
+
+# Example switches - customize based on your devices
+# - platform: template
+#   switches:
+#     maintenance_mode:
+#       friendly_name: 'Maintenance Mode'
+#       value_template: "{{ is_state('input_boolean.maintenance_mode', 'on') }}"
+#       turn_on:
+#         service: input_boolean.turn_on
+#         target:
+#           entity_id: input_boolean.maintenance_mode
+#       turn_off:
+#         service: input_boolean.turn_off
+#         target:
+#           entity_id: input_boolean.maintenance_mode

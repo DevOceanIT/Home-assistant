@@ -1,0 +1,22 @@
+# Input Selects
+# Dropdown menus for automations
+
+# Example input selects:
+# house_mode:
+#   name: House Mode
+#   options:
+#     - Home
+#     - Away
+#     - Sleep
+#     - Vacation
+#   initial: Home
+#   icon: mdi:home
+#
+# theme_selector:
+#   name: Theme
+#   options:
+#     - Default
+#     - Dark
+#     - Light
+#   initial: Default
+#   icon: mdi:palette

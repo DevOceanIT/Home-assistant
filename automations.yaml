@@ -1,0 +1,160 @@
+# Automations
+
+# ============================================================================
+# BACKUP AUTOMATIONS - CRITICAL!
+# ============================================================================
+
+- id: 'daily_backup'
+  alias: 'Daily Automatic Backup'
+  description: 'Creates a daily backup at 3 AM'
+  trigger:
+    - platform: time
+      at: '03:00:00'
+  action:
+    - service: backup.create
+      data:
+        name: 'Daily Backup {{ now().strftime("%Y-%m-%d") }}'
+    - delay:
+        minutes: 5
+    - service: persistent_notification.create
+      data:
+        title: '✅ Backup Complete'
+        message: 'Daily backup completed successfully at {{ now().strftime("%H:%M") }}'
+
+- id: 'backup_notification_success'
+  alias: 'Backup Success Notification'
+  description: 'Notify when backup completes successfully'
+  trigger:
+    - platform: event
+      event_type: backup_end
+      event_data:
+        outcome: success
+  action:
+    - service: notify.persistent_notification
+      data:
+        title: '✅ Backup Successful'
+        message: 'Backup "{{ trigger.event.data.name }}" completed successfully'
+
+- id: 'backup_notification_failure'
+  alias: 'Backup Failure Notification'
+  description: 'Alert when backup fails'
+  trigger:
+    - platform: event
+      event_type: backup_end
+      event_data:
+        outcome: failure
+  action:
+    - service: notify.persistent_notification
+      data:
+        title: '⚠️ Backup Failed!'
+        message: 'Backup "{{ trigger.event.data.name }}" failed! Check logs immediately.'
+    - service: persistent_notification.create
+      data:
+        title: '⚠️ BACKUP FAILED'
+        message: 'Critical: Backup failed at {{ now().strftime("%Y-%m-%d %H:%M") }}. Check system logs!'
+        notification_id: 'backup_failed'
+
+# ============================================================================
+# SYSTEM MONITORING
+# ============================================================================
+
+- id: 'ha_startup_notification'
+  alias: 'Home Assistant Startup'
+  description: 'Notification when HA starts'
+  trigger:
+    - platform: homeassistant
+      event: start
+  action:
+    - service: persistent_notification.create
+      data:
+        title: '🚀 Home Assistant Started'
+        message: 'Home Assistant started at {{ now().strftime("%Y-%m-%d %H:%M:%S") }}'
+
+- id: 'ha_shutdown_notification'
+  alias: 'Home Assistant Shutdown'
+  description: 'Notification when HA shuts down'
+  trigger:
+    - platform: homeassistant
+      event: shutdown
+  action:
+    - service: persistent_notification.create
+      data:
+        title: '🛑 Home Assistant Shutting Down'
+        message: 'Home Assistant shutdown at {{ now().strftime("%Y-%m-%d %H:%M:%S") }}'
+
+- id: 'low_battery_notification'
+  alias: 'Low Battery Alert'
+  description: 'Notify when any device has low battery'
+  trigger:
+    - platform: numeric_state
+      entity_id: all
+      attribute: battery_level
+      below: 20
+  action:
+    - service: persistent_notification.create
+      data:
+        title: '🔋 Low Battery Alert'
+        message: '{{ trigger.to_state.name }} battery is at {{ trigger.to_state.attributes.battery_level }}%'
+
+- id: 'update_available_notification'
+  alias: 'Update Available Notification'
+  description: 'Notify when Home Assistant update is available'
+  trigger:
+    - platform: state
+      entity_id: update.home_assistant_core_update
+      to: 'on'
+  action:
+    - service: persistent_notification.create
+      data:
+        title: '📦 Update Available'
+        message: 'Home Assistant {{ state_attr("update.home_assistant_core_update", "latest_version") }} is available!'
+
+# ============================================================================
+# MAINTENANCE REMINDERS
+# ============================================================================
+
+- id: 'weekly_backup_reminder'
+  alias: 'Weekly Backup Check Reminder'
+  description: 'Remind to check backups weekly'
+  trigger:
+    - platform: time
+      at: '10:00:00'
+  condition:
+    - condition: time
+      weekday:
+        - sun
+  action:
+    - service: persistent_notification.create
+      data:
+        title: '📋 Weekly Backup Check'
+        message: 'Remember to verify your backups are working and old backups are cleaned up!'
+
+# ============================================================================
+# EXAMPLE AUTOMATIONS (customize as needed)
+# ============================================================================
+
+# Uncomment and customize these as needed:
+
+# - id: 'good_morning'
+#   alias: 'Good Morning Routine'
+#   description: 'Morning automation example'
+#   trigger:
+#     - platform: time
+#       at: '07:00:00'
+#   action:
+#     - service: light.turn_on
+#       target:
+#         entity_id: light.bedroom
+#       data:
+#         brightness_pct: 50
+
+# - id: 'good_night'
+#   alias: 'Good Night Routine'
+#   description: 'Night automation example'
+#   trigger:
+#     - platform: time
+#       at: '23:00:00'
+#   action:
+#     - service: light.turn_off
+#       target:
+#         area_id: all

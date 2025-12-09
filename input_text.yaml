@@ -1,0 +1,13 @@
+# Input Text
+# Text inputs for automations
+
+# Example input texts:
+# notification_message:
+#   name: Custom Notification
+#   max: 255
+#   icon: mdi:message-text
+#
+# last_motion:
+#   name: Last Motion Detected
+#   max: 100
+#   icon: mdi:motion-sensor

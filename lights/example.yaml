@@ -1,0 +1,15 @@
+# Lights
+
+# Example light groups and configurations
+# - platform: group
+#   name: All Indoor Lights
+#   entities:
+#     - light.living_room
+#     - light.bedroom
+#     - light.kitchen
+#
+# - platform: group
+#   name: All Outdoor Lights
+#   entities:
+#     - light.front_porch
+#     - light.back_porch
