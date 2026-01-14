@@ -1,0 +1,48 @@
+# ============================================================================
+# TIMELAPSE CONFIGURATION
+# ============================================================================
+# Add these to your configuration.yaml file
+
+# Input Booleans - Track timelapse state
+input_boolean:
+  timelapse_front_porch_active:
+    name: Front Porch Timelapse Active
+    icon: mdi:timelapse
+
+  timelapse_west_window_active:
+    name: West Window Timelapse Active
+    icon: mdi:timelapse
+
+# Input Number - Snapshot interval
+input_number:
+  timelapse_interval:
+    name: Timelapse Snapshot Interval
+    min: 10
+    max: 3600
+    step: 10
+    unit_of_measurement: seconds
+    icon: mdi:timer
+    initial: 60
+
+# Template Sensors - Count snapshots
+template:
+  - sensor:
+      - name: "Timelapse Front Porch Count"
+        unique_id: timelapse_front_porch_count
+        state: >
+          {% set ns = namespace(count=0) %}
+          {% for file in states.sensor | selectattr('entity_id', 'match', 'sensor.timelapse_.*') %}
+            {% set ns.count = ns.count + 1 %}
+          {% endfor %}
+          {{ ns.count }}
+        icon: mdi:counter
+
+      - name: "Timelapse West Window Count"
+        unique_id: timelapse_west_window_count
+        state: >
+          {% set ns = namespace(count=0) %}
+          {% for file in states.sensor | selectattr('entity_id', 'match', 'sensor.timelapse_.*') %}
+            {% set ns.count = ns.count + 1 %}
+          {% endfor %}
+          {{ ns.count }}
+        icon: mdi:counter

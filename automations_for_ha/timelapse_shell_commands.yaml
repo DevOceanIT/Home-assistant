@@ -1,0 +1,57 @@
+# ============================================================================
+# SHELL COMMANDS FOR TIMELAPSE
+# ============================================================================
+# Add these to your configuration.yaml under the "shell_command:" section
+
+shell_command:
+  # Create timelapse directories
+  create_timelapse_dirs: |
+    mkdir -p /config/www/timelapses/front_porch
+    mkdir -p /config/www/timelapses/west_window
+    mkdir -p /config/www/snapshots
+
+  # Generate timelapse video - Front Porch
+  generate_timelapse_front_porch: |
+    ffmpeg -y -framerate 30 -pattern_type glob -i '/config/www/timelapses/front_porch/*.jpg' \
+    -c:v libx264 -pix_fmt yuv420p -crf 23 \
+    "/config/www/timelapses/front_porch_$(date +%Y%m%d_%H%M%S).mp4"
+
+  # Generate timelapse video - West Window
+  generate_timelapse_west_window: |
+    ffmpeg -y -framerate 30 -pattern_type glob -i '/config/www/timelapses/west_window/*.jpg' \
+    -c:v libx264 -pix_fmt yuv420p -crf 23 \
+    "/config/www/timelapses/west_window_$(date +%Y%m%d_%H%M%S).mp4"
+
+  # Clear snapshots - Front Porch
+  clear_timelapse_front_porch: |
+    rm -f /config/www/timelapses/front_porch/*.jpg
+
+  # Clear snapshots - West Window
+  clear_timelapse_west_window: |
+    rm -f /config/www/timelapses/west_window/*.jpg
+
+
+# ============================================================================
+# NOTES:
+# ============================================================================
+#
+# These shell commands require ffmpeg to be installed.
+#
+# For Home Assistant OS/Supervised:
+# - FFmpeg should be included by default
+# - If not, install via Terminal & SSH add-on:
+#   apk add ffmpeg
+#
+# For Home Assistant Container (Docker):
+# - Install ffmpeg in your container or
+# - Use a custom Docker image with ffmpeg included
+#
+# Video Settings Explained:
+# - framerate 30: 30 frames per second (smooth playback)
+# - crf 23: Quality (lower = better quality, 18-28 is good range)
+# - libx264: H.264 codec (compatible with most players)
+# - yuv420p: Color format (compatible with most players)
+#
+# To adjust video speed:
+# - More snapshots per second = faster playback
+# - Change -framerate value (10 = slower, 60 = faster)

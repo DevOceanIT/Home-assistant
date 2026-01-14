@@ -1,0 +1,152 @@
+# ============================================================================
+# TIMELAPSE SCRIPTS
+# ============================================================================
+# Add these to your scripts.yaml file
+
+# ====================
+# FRONT PORCH CAMERA
+# ====================
+
+# Take snapshot - Front Porch
+camera_snapshot_front_porch:
+  alias: "📸 Front Porch Snapshot"
+  sequence:
+    - service: camera.snapshot
+      data:
+        entity_id: camera.front_porch_live_view
+        filename: "/config/www/snapshots/front_porch_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+    - service: persistent_notification.create
+      data:
+        title: "📸 Snapshot Saved"
+        message: "Front Porch snapshot saved"
+
+# Start timelapse - Front Porch
+timelapse_start_front_porch:
+  alias: "▶️ Start Front Porch Timelapse"
+  sequence:
+    # Create directories if they don't exist
+    - service: shell_command.create_timelapse_dirs
+    # Turn on the tracking boolean
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.timelapse_front_porch_active
+    # Enable the automation
+    - service: automation.turn_on
+      target:
+        entity_id: automation.timelapse_capture_front_porch
+    # Take first snapshot immediately
+    - service: camera.snapshot
+      data:
+        entity_id: camera.front_porch_live_view
+        filename: "/config/www/timelapses/front_porch/{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+    - service: persistent_notification.create
+      data:
+        title: "🎬 Timelapse Started"
+        message: "Front Porch timelapse is now capturing snapshots every {{ states('input_number.timelapse_interval') | int }} seconds"
+
+# Stop timelapse - Front Porch
+timelapse_stop_front_porch:
+  alias: "⏹️ Stop Front Porch Timelapse"
+  sequence:
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.timelapse_front_porch_active
+    - service: automation.turn_off
+      target:
+        entity_id: automation.timelapse_capture_front_porch
+    - service: persistent_notification.create
+      data:
+        title: "⏹️ Timelapse Stopped"
+        message: "Front Porch timelapse stopped. Click 'Generate Video' to create your timelapse."
+
+# Generate video - Front Porch
+timelapse_generate_video_front_porch:
+  alias: "🎥 Generate Front Porch Timelapse Video"
+  sequence:
+    - service: shell_command.generate_timelapse_front_porch
+    - service: persistent_notification.create
+      data:
+        title: "🎥 Generating Video"
+        message: "Creating timelapse video from Front Porch snapshots. This may take a few minutes..."
+
+# Clear snapshots - Front Porch
+timelapse_clear_front_porch:
+  alias: "🗑️ Clear Front Porch Snapshots"
+  sequence:
+    - service: shell_command.clear_timelapse_front_porch
+    - service: persistent_notification.create
+      data:
+        title: "🗑️ Snapshots Cleared"
+        message: "All Front Porch timelapse snapshots have been deleted"
+
+# ====================
+# WEST WINDOW CAMERA
+# ====================
+
+# Take snapshot - West Window
+camera_snapshot_west_window:
+  alias: "📸 West Window Snapshot"
+  sequence:
+    - service: camera.snapshot
+      data:
+        entity_id: camera.west_window_live_view
+        filename: "/config/www/snapshots/west_window_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+    - service: persistent_notification.create
+      data:
+        title: "📸 Snapshot Saved"
+        message: "West Window snapshot saved"
+
+# Start timelapse - West Window
+timelapse_start_west_window:
+  alias: "▶️ Start West Window Timelapse"
+  sequence:
+    - service: shell_command.create_timelapse_dirs
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.timelapse_west_window_active
+    - service: automation.turn_on
+      target:
+        entity_id: automation.timelapse_capture_west_window
+    - service: camera.snapshot
+      data:
+        entity_id: camera.west_window_live_view
+        filename: "/config/www/timelapses/west_window/{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+    - service: persistent_notification.create
+      data:
+        title: "🎬 Timelapse Started"
+        message: "West Window timelapse is now capturing snapshots every {{ states('input_number.timelapse_interval') | int }} seconds"
+
+# Stop timelapse - West Window
+timelapse_stop_west_window:
+  alias: "⏹️ Stop West Window Timelapse"
+  sequence:
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.timelapse_west_window_active
+    - service: automation.turn_off
+      target:
+        entity_id: automation.timelapse_capture_west_window
+    - service: persistent_notification.create
+      data:
+        title: "⏹️ Timelapse Stopped"
+        message: "West Window timelapse stopped. Click 'Generate Video' to create your timelapse."
+
+# Generate video - West Window
+timelapse_generate_video_west_window:
+  alias: "🎥 Generate West Window Timelapse Video"
+  sequence:
+    - service: shell_command.generate_timelapse_west_window
+    - service: persistent_notification.create
+      data:
+        title: "🎥 Generating Video"
+        message: "Creating timelapse video from West Window snapshots. This may take a few minutes..."
+
+# Clear snapshots - West Window
+timelapse_clear_west_window:
+  alias: "🗑️ Clear West Window Snapshots"
+  sequence:
+    - service: shell_command.clear_timelapse_west_window
+    - service: persistent_notification.create
+      data:
+        title: "🗑️ Snapshots Cleared"
+        message: "All West Window timelapse snapshots have been deleted"

@@ -1,0 +1,248 @@
+# System Monitoring Dashboard
+# Monitor your Home Assistant system, power consumption, and environment
+
+title: System
+icon: mdi:monitor-dashboard
+
+views:
+  - title: Overview
+    path: overview
+    icon: mdi:home-assistant
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 🏠 Home Assistant System
+
+      - type: entities
+        title: Backup Status
+        show_header_toggle: false
+        entities:
+          - entity: sensor.backup_backup_manager_state
+            name: Backup State
+          - entity: sensor.backup_last_successful_automatic_backup
+            name: Last Successful Backup
+          - entity: sensor.backup_next_scheduled_automatic_backup
+            name: Next Scheduled Backup
+
+      - type: entities
+        title: System Updates
+        show_header_toggle: false
+        entities:
+          - entity: update.home_assistant_core_update
+            name: Core Update
+          - entity: update.home_assistant_operating_system_update
+            name: OS Update
+          - entity: update.home_assistant_supervisor_update
+            name: Supervisor Update
+
+  - title: Power Monitoring
+    path: power
+    icon: mdi:flash
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## ⚡ Power Consumption
+
+      # 3D Printer
+      - type: entities
+        title: 3D Printer
+        show_header_toggle: false
+        entities:
+          - entity: switch.3d_printer
+            name: Power
+          - entity: sensor.3d_printer_current
+            name: Current
+          - entity: sensor.3d_printer_voltage
+            name: Voltage
+          - entity: sensor.3d_printer_current_consumption
+            name: Current Consumption
+          - entity: sensor.3d_printer_today_s_consumption
+            name: Today's Consumption
+          - entity: sensor.3d_printer_this_month_s_consumption
+            name: This Month
+          - entity: sensor.3d_printer_total_consumption
+            name: Total Consumption
+
+      # Computer Rack
+      - type: entities
+        title: Computer Rack
+        show_header_toggle: false
+        entities:
+          - entity: switch.computer_rack
+            name: Power
+          - entity: sensor.computer_rack_current
+            name: Current
+          - entity: sensor.computer_rack_voltage
+            name: Voltage
+          - entity: sensor.computer_rack_current_consumption
+            name: Current Consumption
+          - entity: sensor.computer_rack_today_s_consumption
+            name: Today's Consumption
+          - entity: sensor.computer_rack_this_month_s_consumption
+            name: This Month
+          - entity: sensor.computer_rack_total_consumption
+            name: Total Consumption
+
+      # Chimes
+      - type: entities
+        title: Chimes
+        show_header_toggle: false
+        entities:
+          - entity: switch.chimes
+            name: Power
+          - entity: sensor.chimes_current
+            name: Current
+          - entity: sensor.chimes_voltage
+            name: Voltage
+          - entity: sensor.chimes_current_consumption
+            name: Current Consumption
+          - entity: sensor.chimes_today_s_consumption
+            name: Today's Consumption
+          - entity: sensor.chimes_total_consumption
+            name: Total Consumption
+
+      # Inside Christmas Lights
+      - type: entities
+        title: Everglades Painting Lights
+        show_header_toggle: false
+        entities:
+          - entity: switch.inside_christmas_lights
+            name: Power
+          - entity: sensor.inside_christmas_lights_current
+            name: Current
+          - entity: sensor.inside_christmas_lights_voltage
+            name: Voltage
+          - entity: sensor.inside_christmas_lights_current_consumption
+            name: Current Consumption
+          - entity: sensor.inside_christmas_lights_today_s_consumption
+            name: Today's Consumption
+          - entity: sensor.inside_christmas_lights_total_consumption
+            name: Total Consumption
+
+  - title: Environment
+    path: environment
+    icon: mdi:thermometer
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 🌡️ Temperature & Humidity
+
+      # Living Room
+      - type: entities
+        title: Living Room
+        show_header_toggle: false
+        entities:
+          - entity: sensor.h5105_4b58_temperature
+            name: Temperature
+          - entity: sensor.h5105_4b58_humidity
+            name: Humidity
+          - entity: sensor.h5105_4b58_battery
+            name: Sensor Battery
+
+      # Outside
+      - type: entities
+        title: Outside
+        show_header_toggle: false
+        entities:
+          - entity: sensor.h5075_f43f_temperature
+            name: Temperature
+          - entity: sensor.h5075_f43f_humidity
+            name: Humidity
+          - entity: sensor.h5075_f43f_battery
+            name: Sensor Battery
+
+      # 3D Printer Chamber
+      - type: entities
+        title: 3D Printer Chamber
+        show_header_toggle: false
+        entities:
+          - entity: sensor.h5075_d38d_temperature
+            name: Temperature
+          - entity: sensor.h5075_d38d_humidity
+            name: Humidity
+          - entity: sensor.h5075_d38d_battery
+            name: Sensor Battery
+
+      # Plant Sensor
+      - type: entities
+        title: Plant Sensor
+        show_header_toggle: false
+        entities:
+          - entity: sensor.plant_sensor_cd55_temperature
+            name: Temperature
+          - entity: sensor.plant_sensor_cd55_moisture
+            name: Moisture
+          - entity: sensor.plant_sensor_cd55_conductivity
+            name: Conductivity
+          - entity: sensor.plant_sensor_cd55_illuminance
+            name: Light Level
+          - entity: sensor.plant_sensor_cd55_battery
+            name: Battery
+
+  - title: Devices
+    path: devices
+    icon: mdi:devices
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 📱 Device Tracking
+
+      # Device Trackers
+      - type: entities
+        title: Device Presence
+        show_header_toggle: false
+        entities:
+          - entity: device_tracker.macbook
+            name: FuzzBook II
+          - entity: device_tracker.windshear_ii
+            name: WindShear II
+          - entity: device_tracker.glass_cockpit_ii_ii
+            name: Glass Cockpit II
+
+      # FuzzBook II
+      - type: entities
+        title: FuzzBook II (Mac)
+        show_header_toggle: false
+        entities:
+          - entity: sensor.fuzzbook_ii_internal_battery_level
+            name: Battery Level
+          - entity: sensor.fuzzbook_ii_internal_battery_state
+            name: Battery State
+          - entity: binary_sensor.fuzzbook_ii_camera_in_use
+            name: Camera In Use
+          - entity: sensor.fuzzbook_ii_frontmost_app
+            name: Active App
+          - entity: sensor.fuzzbook_ii_storage
+            name: Storage
+
+      # WindShear II (iPhone)
+      - type: entities
+        title: WindShear II (iPhone)
+        show_header_toggle: false
+        entities:
+          - entity: sensor.windshear_ii_battery_level
+            name: Battery Level
+          - entity: sensor.windshear_ii_battery_state
+            name: Battery State
+          - entity: sensor.windshear_ii_geocoded_location
+            name: Location
+          - entity: sensor.windshear_ii_storage
+            name: Storage
+
+      # Glass Cockpit II (iPad)
+      - type: entities
+        title: Glass Cockpit II (iPad)
+        show_header_toggle: false
+        entities:
+          - entity: sensor.glass_cockpit_ii_ii_battery_level
+            name: Battery Level
+          - entity: sensor.glass_cockpit_ii_ii_battery_state
+            name: Battery State
+          - entity: sensor.glass_cockpit_ii_ii_geocoded_location
+            name: Location
+          - entity: sensor.glass_cockpit_ii_ii_storage
+            name: Storage

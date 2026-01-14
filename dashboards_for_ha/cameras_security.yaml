@@ -1,0 +1,267 @@
+# Cameras & Security Dashboard
+# Copy this entire file content into a new dashboard in Home Assistant
+# Settings → Dashboards → Add Dashboard → "Take control" → Edit in YAML
+
+title: Cameras & Security
+icon: mdi:cctv
+
+views:
+  - title: Live Cameras
+    path: cameras
+    icon: mdi:camera
+    badges: []
+    cards:
+      # Front Porch Camera
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: |
+              ## 📹 Front Porch Camera
+
+          - type: picture-entity
+            entity: camera.front_porch_live_view
+            camera_view: live
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Snapshot
+                icon: mdi:camera
+                tap_action:
+                  action: call-service
+                  service: script.camera_snapshot_front_porch
+
+              - type: button
+                name: Start Timelapse
+                icon: mdi:timelapse
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_start_front_porch
+
+              - type: button
+                name: Stop Timelapse
+                icon: mdi:stop
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_stop_front_porch
+
+          - type: entities
+            title: Front Porch Controls
+            show_header_toggle: false
+            entities:
+              - entity: switch.front_porch
+                name: Camera Power
+              - entity: switch.front_porch_motion_detection
+                name: Motion Detection
+              - entity: switch.front_porch_person_detection
+                name: Person Detection
+              - entity: switch.front_porch_baby_cry_detection
+                name: Baby Cry Detection
+              - entity: switch.front_porch_led
+                name: Status LED
+              - entity: sensor.front_porch_signal_level
+                name: Signal Level
+
+          - type: entities
+            title: Pan/Tilt Control
+            show_header_toggle: false
+            entities:
+              - entity: number.front_porch_pan_degrees
+                name: Pan Position
+              - entity: number.front_porch_tilt_degrees
+                name: Tilt Position
+              - entity: button.front_porch_pan_left
+                name: Pan Left
+              - entity: button.front_porch_pan_right
+                name: Pan Right
+              - entity: button.front_porch_tilt_up
+                name: Tilt Up
+              - entity: button.front_porch_tilt_down
+                name: Tilt Down
+
+      # West Window Camera
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: |
+              ## 📹 West Window Camera
+
+          - type: picture-entity
+            entity: camera.west_window_live_view
+            camera_view: live
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Snapshot
+                icon: mdi:camera
+                tap_action:
+                  action: call-service
+                  service: script.camera_snapshot_west_window
+
+              - type: button
+                name: Start Timelapse
+                icon: mdi:timelapse
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_start_west_window
+
+              - type: button
+                name: Stop Timelapse
+                icon: mdi:stop
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_stop_west_window
+
+          - type: entities
+            title: West Window Controls
+            show_header_toggle: false
+            entities:
+              - entity: switch.west_window
+                name: Camera Power
+              - entity: switch.west_window_motion_detection
+                name: Motion Detection
+              - entity: switch.west_window_person_detection
+                name: Person Detection
+              - entity: switch.west_window_baby_cry_detection
+                name: Baby Cry Detection
+              - entity: switch.west_window_led
+                name: Status LED
+              - entity: sensor.west_window_signal_level
+                name: Signal Level
+
+  - title: Security
+    path: security
+    icon: mdi:shield-home
+    badges: []
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: |
+              ## 🛡️ Security Status
+
+          - type: entities
+            title: Door & Window Sensors
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.shelly_blu_door_window_631e_window
+                name: Living Room Window
+              - entity: sensor.shelly_blu_door_window_631e_battery
+                name: Sensor Battery
+              - entity: sensor.shelly_blu_door_window_631e_illuminance
+                name: Window Light Level
+
+          - type: entities
+            title: Motion Sensors
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.kitchen_motion_sensor
+                name: Kitchen Motion
+              - entity: sensor.kitchen_motion_sensor_battery
+                name: Kitchen Motion Battery
+              - entity: binary_sensor.living_room_presence_sensor
+                name: Living Room Presence
+              - entity: sensor.living_room_presence_sensor_target_distance
+                name: Target Distance
+              - entity: sensor.living_room_presence_sensor_illuminance
+                name: Room Light Level
+
+          - type: entities
+            title: Camera Quick Status
+            show_header_toggle: false
+            entities:
+              - entity: switch.front_porch_motion_detection
+                name: Front Porch Motion
+              - entity: switch.west_window_motion_detection
+                name: West Window Motion
+              - entity: switch.front_porch_person_detection
+                name: Front Porch Person Detection
+              - entity: switch.west_window_person_detection
+                name: West Window Person Detection
+
+  - title: Timelapse Settings
+    path: timelapse-settings
+    icon: mdi:movie-edit
+    badges: []
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: |
+              ## 🎬 Timelapse Configuration
+
+              ### Current Settings:
+              - **Interval**: 1 minute (60 seconds)
+              - **Storage**: `/config/www/timelapses/`
+              - **Format**: JPEG snapshots → MP4 video
+
+              ### How It Works:
+              1. Click "Start Timelapse" on any camera
+              2. Snapshots are captured every minute
+              3. Click "Stop Timelapse" when done
+              4. Click "Generate Video" to create MP4
+              5. Videos saved to `/config/www/timelapses/`
+
+              ### Access Videos:
+              Videos will be available at:
+              `http://your-ha-ip:8123/local/timelapses/`
+
+          - type: entities
+            title: Timelapse Status
+            show_header_toggle: false
+            entities:
+              - entity: input_boolean.timelapse_front_porch_active
+                name: Front Porch Timelapse Active
+              - entity: input_boolean.timelapse_west_window_active
+                name: West Window Timelapse Active
+              - entity: input_number.timelapse_interval
+                name: Snapshot Interval (seconds)
+              - entity: sensor.timelapse_front_porch_count
+                name: Front Porch Snapshot Count
+              - entity: sensor.timelapse_west_window_count
+                name: West Window Snapshot Count
+
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Generate Front Porch Video
+                icon: mdi:movie
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_generate_video_front_porch
+
+              - type: button
+                name: Generate West Window Video
+                icon: mdi:movie
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_generate_video_west_window
+
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Clear Front Porch Snapshots
+                icon: mdi:delete
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_clear_front_porch
+                confirmation:
+                  text: Are you sure you want to delete all Front Porch snapshots?
+
+              - type: button
+                name: Clear West Window Snapshots
+                icon: mdi:delete
+                tap_action:
+                  action: call-service
+                  service: script.timelapse_clear_west_window
+                confirmation:
+                  text: Are you sure you want to delete all West Window snapshots?

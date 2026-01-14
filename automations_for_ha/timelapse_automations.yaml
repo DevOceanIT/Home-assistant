@@ -1,0 +1,40 @@
+# ============================================================================
+# TIMELAPSE AUTOMATIONS
+# ============================================================================
+# Add these to your automations.yaml file
+
+- id: 'timelapse_capture_front_porch'
+  alias: 'Timelapse Capture - Front Porch'
+  description: 'Capture snapshots for Front Porch timelapse'
+  trigger:
+    - platform: time_pattern
+      seconds: /60  # Every 60 seconds by default
+  condition:
+    - condition: state
+      entity_id: input_boolean.timelapse_front_porch_active
+      state: 'on'
+  action:
+    - service: camera.snapshot
+      data:
+        entity_id: camera.front_porch_live_view
+        filename: "/config/www/timelapses/front_porch/{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+  mode: single
+  initial_state: false  # Start disabled
+
+- id: 'timelapse_capture_west_window'
+  alias: 'Timelapse Capture - West Window'
+  description: 'Capture snapshots for West Window timelapse'
+  trigger:
+    - platform: time_pattern
+      seconds: /60  # Every 60 seconds by default
+  condition:
+    - condition: state
+      entity_id: input_boolean.timelapse_west_window_active
+      state: 'on'
+  action:
+    - service: camera.snapshot
+      data:
+        entity_id: camera.west_window_live_view
+        filename: "/config/www/timelapses/west_window/{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+  mode: single
+  initial_state: false  # Start disabled

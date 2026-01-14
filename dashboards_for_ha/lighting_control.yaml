@@ -1,0 +1,363 @@
+# Lighting Control Dashboard
+# Ultimate control for all your WLED strips and smart lights
+
+title: Lighting Control
+icon: mdi:lightbulb-multiple
+
+views:
+  - title: Quick Control
+    path: quick
+    icon: mdi:lightning-bolt
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 💡 Quick Lighting Control
+
+      # All Lights Master Control
+      - type: entities
+        title: Master Controls
+        show_header_toggle: true
+        entities:
+          - entity: light.house
+            name: All House Lights
+          - entity: light.all_main_lights
+            name: All Main Lights
+          - entity: light.all_wled
+            name: All WLED Strips
+
+      # Scene Selector
+      - type: entities
+        title: Quick Scenes
+        show_header_toggle: false
+        entities:
+          - entity: scene.full_bright
+            name: Full Bright
+          - entity: scene.work_mode_3500k_full
+            name: Work Mode
+          - entity: scene.evening_chill
+            name: Evening Chill
+          - entity: scene.mellow_evening
+            name: Mellow Evening
+          - entity: scene.very_dim
+            name: Very Dim
+          - entity: scene.house_warm
+            name: House Warm
+          - entity: scene.house_all_warm_white
+            name: House Warm White
+
+      # WLED Scene Control
+      - type: entities
+        title: WLED Scene Selector
+        show_header_toggle: false
+        entities:
+          - entity: input_select.wled_scene_selector
+            name: Select WLED Scene
+          - entity: script.capture_current_scene
+            name: Capture Current Scene
+
+  - title: Living Room
+    path: living-room
+    icon: mdi:sofa
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 🛋️ Living Room Lighting
+
+      - type: light
+        entity: light.living_room
+
+      - type: light
+        entity: light.living_room_2
+
+      # LR Wall Fixture (WLED)
+      - type: vertical-stack
+        cards:
+          - type: light
+            entity: light.lr_wall_fixture
+
+          - type: entities
+            title: LR Wall Fixture Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.lr_wall_fixture_preset
+                name: Preset
+              - entity: number.lr_wall_fixture_speed
+                name: Speed
+              - entity: number.lr_wall_fixture_intensity
+                name: Intensity
+              - entity: select.lr_wall_fixture_color_palette
+                name: Color Palette
+
+      # Tool Rack WLED
+      - type: vertical-stack
+        cards:
+          - type: light
+            entity: light.tool_rack_in_living_room
+
+          - type: entities
+            title: Tool Rack Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.tool_rack_in_living_room_preset
+                name: Preset
+              - entity: number.tool_rack_in_living_room_speed
+                name: Speed
+              - entity: number.tool_rack_in_living_room_intensity
+                name: Intensity
+
+      # Glass Sculpture
+      - type: vertical-stack
+        cards:
+          - type: light
+            entity: light.glass_sculpture
+
+          - type: entities
+            title: Glass Sculpture Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.glass_sculpture_preset
+                name: Preset
+              - entity: number.glass_sculpture_speed
+                name: Speed
+              - entity: number.glass_sculpture_intensity
+                name: Intensity
+
+      # Living Room Scenes
+      - type: entities
+        title: Living Room Scenes
+        show_header_toggle: false
+        entities:
+          - entity: scene.living_room_arise
+          - entity: scene.living_room_golden_hours
+          - entity: scene.living_room_nighttime
+          - entity: scene.living_room_rolling_hills
+          - entity: scene.living_room_shine
+          - entity: scene.living_room_sleepy
+          - entity: scene.living_room_storybook
+          - entity: scene.living_room_unwind
+
+  - title: Kitchen
+    path: kitchen
+    icon: mdi:stove
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 🍳 Kitchen Lighting
+
+      - type: light
+        entity: light.kitchen_counter
+
+      - type: light
+        entity: light.stove_lights
+
+      - type: light
+        entity: light.kitchen_toe_kick
+
+      - type: entities
+        title: Kitchen Power Monitoring
+        show_header_toggle: false
+        entities:
+          - entity: sensor.kitchen_counter_power
+            name: Counter Lights Power
+          - entity: sensor.kitchen_counter_energy
+            name: Counter Lights Energy
+          - entity: sensor.stove_lights_power
+            name: Stove Lights Power
+          - entity: sensor.stove_lights_energy
+            name: Stove Lights Energy
+          - entity: sensor.kitchen_toe_kick_power
+            name: Toe Kick Power
+          - entity: sensor.kitchen_toe_kick_energy
+            name: Toe Kick Energy
+
+  - title: Bedrooms
+    path: bedrooms
+    icon: mdi:bed
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 🛏️ Bedroom Lighting
+
+      # Fuzy's Room
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "### Fuzy's Room"
+
+          - type: light
+            entity: light.fuzy_s_room
+
+          - type: entities
+            title: Fuzy's Room
+            show_header_toggle: false
+            entities:
+              - entity: automation.fuzy_s_room_motion_night_light
+                name: Motion Night Light
+
+      # JR's Room
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "### JR's Room"
+
+          - type: light
+            entity: light.jr_s_room
+
+          - type: light
+            entity: light.lamp_in_jr_s_room
+
+          - type: light
+            entity: light.jrs_corner
+
+      # JR's WLED Fixtures
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "### JR's WLED Strips"
+
+          - type: light
+            entity: light.jrs_fixture
+
+          - type: entities
+            title: JR's Fixture Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.jrs_fixture_preset
+                name: Preset
+              - entity: number.jrs_fixture_speed
+                name: Speed
+              - entity: number.jrs_fixture_intensity
+                name: Intensity
+
+          - type: light
+            entity: light.jrs_crystal
+
+          - type: entities
+            title: JR's Crystal Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.jrs_crystal_preset
+                name: Preset
+              - entity: number.jrs_crystal_speed
+                name: Speed
+              - entity: number.jrs_crystal_intensity
+                name: Intensity
+
+  - title: Decorative WLED
+    path: wled-decorative
+    icon: mdi:led-strip-variant
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## ✨ Decorative WLED Strips
+
+      # Bahai Star
+      - type: vertical-stack
+        cards:
+          - type: light
+            entity: light.bahai_star
+
+          - type: entities
+            title: Bahai Star Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.bahai_star_preset
+                name: Preset
+              - entity: number.bahai_star_speed
+                name: Speed
+              - entity: number.bahai_star_intensity
+                name: Intensity
+              - entity: select.bahai_star_color_palette
+                name: Color Palette
+
+      # 16x32 Grid
+      - type: vertical-stack
+        cards:
+          - type: light
+            entity: light.16x32_grid
+
+          - type: entities
+            title: 16x32 Grid Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.16x32_grid_preset
+                name: Preset
+              - entity: number.16x32_grid_speed
+                name: Speed
+              - entity: number.16x32_grid_intensity
+                name: Intensity
+              - entity: select.16x32_grid_color_palette
+                name: Color Palette
+
+      # Eternaglo Plus
+      - type: vertical-stack
+        cards:
+          - type: light
+            entity: light.eternaglo_plus
+
+          - type: entities
+            title: Eternaglo Plus Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.eternaglo_plus_preset
+                name: Preset
+              - entity: number.eternaglo_plus_speed
+                name: Speed
+              - entity: number.eternaglo_plus_intensity
+                name: Intensity
+
+      # Christmas Lights
+      - type: vertical-stack
+        cards:
+          - type: light
+            entity: light.christmas_lights
+
+          - type: entities
+            title: Christmas Lights Controls
+            show_header_toggle: false
+            entities:
+              - entity: select.christmas_lights_preset
+                name: Preset
+              - entity: number.christmas_lights_speed
+                name: Speed
+              - entity: number.christmas_lights_intensity
+                name: Intensity
+
+  - title: Other Lights
+    path: other-lights
+    icon: mdi:lightbulb-group
+    badges: []
+    cards:
+      - type: markdown
+        content: |
+          ## 💡 Other Lights & Lamps
+
+      - type: light
+        entity: light.smart_rgbtw_bulb
+        name: Front Window Lamp
+
+      - type: light
+        entity: light.smart_rgbtw_bulb_2
+        name: Farmer Lamp
+
+      - type: light
+        entity: light.reading_lamp
+
+      - type: light
+        entity: light.portable
+
+      - type: light
+        entity: light.bedroom_light_string
+
+      - type: light
+        entity: light.unknown
+        name: Shorter 3D Printer Light
+
+      - type: light
+        entity: light.unknown_4
+        name: Longer 3D Printer Light

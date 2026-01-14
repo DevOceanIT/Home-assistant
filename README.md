@@ -1,340 +1,376 @@
-# 🏠 Home Assistant Configuration
+# 🏠 Home Assistant Custom Configuration
 
-A well-organized Home Assistant configuration with **automatic backups** and system monitoring.
-
-## 📋 Table of Contents
-
-- [Features](#-features)
-- [Directory Structure](#-directory-structure)
-- [Installation](#-installation)
-- [Configuration](#-configuration)
-- [Backups](#-backups)
-- [Customization](#-customization)
-- [Troubleshooting](#-troubleshooting)
-
-## ✨ Features
-
-### 🔄 Automatic Backups (Priority #1!)
-- **Daily automatic backups** at 3:00 AM
-- Success/failure notifications
-- Weekly backup check reminders
-- Manual backup script available
-
-### 📊 System Monitoring
-- CPU, Memory, and Disk usage tracking
-- Database size monitoring
-- Uptime tracking
-- Home statistics (lights, devices, automations)
-
-### 🤖 Automations
-- Backup automation and notifications
-- System startup/shutdown notifications
-- Low battery alerts
-- Update availability notifications
-- Example home automations (ready to customize)
-
-### 🎨 Organized Structure
-- Modular configuration files
-- Separate directories for sensors, switches, lights, etc.
-- Pre-configured dashboards
-- Theme support
-
-## 📁 Directory Structure
-
-```
-.
-├── configuration.yaml           # Main configuration file
-├── automations.yaml             # All automations
-├── scripts.yaml                 # Useful scripts
-├── scenes.yaml                  # Scene definitions
-├── groups.yaml                  # Entity groups
-├── customize.yaml               # Entity customizations
-├── secrets.yaml                 # Secret values (NEVER commit!)
-├── secrets.yaml.example         # Template for secrets
-│
-├── input_boolean.yaml           # Toggle switches
-├── input_number.yaml            # Number sliders
-├── input_select.yaml            # Dropdown menus
-├── input_text.yaml              # Text inputs
-├── input_datetime.yaml          # Date/time pickers
-│
-├── sensors/                     # Sensor configurations
-│   ├── system.yaml              # System monitoring sensors
-│   └── home_stats.yaml          # Home statistics
-│
-├── binary_sensors/              # Binary sensor configurations
-│   └── system.yaml
-│
-├── switches/                    # Switch configurations
-│   └── example.yaml
-│
-├── lights/                      # Light configurations
-│   └── example.yaml
-│
-├── templates/                   # Template sensors
-│   └── example.yaml
-│
-├── themes/                      # UI themes
-│   └── default.yaml
-│
-└── dashboards/                  # Lovelace dashboards
-    ├── system_dashboard.yaml    # System monitoring
-    └── home_dashboard.yaml      # Main dashboard
-```
-
-## 🚀 Installation
-
-### 1. Clone this repository
-
-If you haven't already, clone this repository to your Home Assistant config directory:
-
-```bash
-cd /config
-git clone <your-repo-url> .
-```
-
-### 2. Create secrets.yaml
-
-Copy the example secrets file and fill in your values:
-
-```bash
-cp secrets.yaml.example secrets.yaml
-nano secrets.yaml  # or use your preferred editor
-```
-
-**Required secrets:**
-- `latitude`, `longitude`, `elevation`: Your location
-- `timezone`: Your timezone (e.g., `America/New_York`)
-- `country`: Your country code (e.g., `US`)
-- `db_url`: Database URL (default: `sqlite:////config/home-assistant_v2.db`)
-
-### 3. Validate configuration
-
-Before restarting Home Assistant, validate your configuration:
-
-```bash
-ha core check
-```
-
-Or from the UI: **Developer Tools** → **YAML** → **Check Configuration**
-
-### 4. Restart Home Assistant
-
-```bash
-ha core restart
-```
-
-Or from the UI: **Settings** → **System** → **Restart**
-
-## ⚙️ Configuration
-
-### Setting up Backups
-
-Backups are configured in `automations.yaml` with the `daily_backup` automation.
-
-**To test your backup setup:**
-
-1. Go to **Developer Tools** → **Services**
-2. Select `script.manual_backup`
-3. Click **Call Service**
-4. Check **Settings** → **System** → **Backups** to verify
-
-**Backup schedule:**
-- Daily automatic backup at 3:00 AM
-- Notifications on success/failure
-- Weekly reminder on Sundays at 10:00 AM
-
-**To change backup time:**
-Edit `automations.yaml` and modify the `daily_backup` automation trigger time.
-
-### Customizing Automations
-
-All automations are in `automations.yaml`. Examples provided are:
-
-- Backup automations (active)
-- System monitoring (active)
-- Example home automations (commented out)
-
-To add your own automations:
-1. Edit `automations.yaml` or use the UI
-2. Uncomment and customize example automations
-3. Test thoroughly before relying on them
-
-### Adding Integrations
-
-To add new integrations:
-
-1. Go to **Settings** → **Devices & Services**
-2. Click **Add Integration**
-3. Search for and configure your device/service
-4. Some integrations may require configuration.yaml entries
-
-### Setting up Dashboards
-
-Two example dashboards are provided in `dashboards/`:
-
-**To use them:**
-
-1. Go to **Settings** → **Dashboards**
-2. Click **Add Dashboard**
-3. Choose **From Scratch**
-4. Switch to **YAML mode**
-5. Paste content from dashboard files
-
-Or use the UI editor to create custom dashboards.
-
-## 💾 Backups
-
-### Automatic Backups
-
-Automatic daily backups are **enabled by default** and run at 3:00 AM.
-
-**What gets backed up:**
-- Configuration files
-- Add-ons and their configuration
-- Home Assistant settings
-- Snapshots
-
-**What doesn't get backed up:**
-- Large database history (configure retention in `recorder`)
-- Media files
-- Custom components (version-controlled separately)
-
-### Manual Backups
-
-**From the UI:**
-- **Settings** → **System** → **Backups** → **Create Backup**
-
-**Using the script:**
-- **Developer Tools** → **Services** → `script.manual_backup`
-
-**Before major changes, always:**
-1. Create a manual backup
-2. Download it to your computer
-3. Make your changes
-4. Test thoroughly
-
-### Backup Best Practices
-
-✅ **DO:**
-- Keep multiple backup versions
-- Store backups off-site (download important ones)
-- Test restore procedures quarterly
-- Monitor backup notifications
-- Check backup sizes regularly
-
-❌ **DON'T:**
-- Rely on a single backup
-- Ignore backup failure notifications
-- Skip testing restore procedures
-- Store backups only on the same device
-
-### Restoring from Backup
-
-1. Go to **Settings** → **System** → **Backups**
-2. Select the backup to restore
-3. Choose what to restore (full or partial)
-4. Confirm and wait for the restore to complete
-5. Home Assistant will restart automatically
-
-## 🎨 Customization
-
-### Adding Devices
-
-As you add devices, organize them in the appropriate files:
-
-- **Sensors:** Create files in `sensors/` (e.g., `sensors/climate.yaml`)
-- **Lights:** Add to `lights/` directory
-- **Switches:** Add to `switches/` directory
-- **Automations:** Add to `automations.yaml` or create includes
-
-### Customizing Entities
-
-Edit `customize.yaml` to change entity names, icons, and attributes:
-
-```yaml
-light.bedroom:
-  friendly_name: "Main Bedroom Light"
-  icon: mdi:ceiling-light
-```
-
-### Creating Groups
-
-Edit `groups.yaml` to group entities together:
-
-```yaml
-living_room:
-  name: Living Room
-  entities:
-    - light.living_room
-    - media_player.tv
-    - sensor.temperature
-```
-
-### Themes
-
-A default theme is provided in `themes/default.yaml`. To create more themes:
-
-1. Copy `themes/default.yaml` to a new file
-2. Modify colors
-3. Select theme from your profile in the UI
-
-## 🔧 Troubleshooting
-
-### Configuration Won't Load
-
-1. Check configuration validation: `ha core check`
-2. Review `home-assistant.log` for errors
-3. Ensure all required files exist
-4. Verify YAML syntax (indentation matters!)
-
-### Backups Not Running
-
-1. Check automation is enabled: **Settings** → **Automations & Scenes**
-2. Look for `daily_backup` automation
-3. Check Home Assistant log for errors
-4. Manually trigger test: `script.manual_backup`
-
-### Sensors Not Showing Up
-
-1. Verify file syntax in sensor YAML files
-2. Check configuration validation
-3. Restart Home Assistant
-4. Look for errors in logs
-
-### Missing Secrets Errors
-
-1. Ensure `secrets.yaml` exists
-2. Verify all required secrets are defined
-3. Check secret names match exactly
-4. No spaces around colons in YAML
-
-## 📚 Additional Resources
-
-- [Home Assistant Documentation](https://www.home-assistant.io/docs/)
-- [Home Assistant Community](https://community.home-assistant.io/)
-- [Example Configurations](https://github.com/home-assistant/example-configs)
-- [Awesome Home Assistant](https://www.awesome-ha.com/)
-
-## 🤝 Contributing
-
-Feel free to customize this configuration for your needs! If you make improvements:
-
-1. Create a feature branch
-2. Test thoroughly
-3. Commit with clear messages
-4. Document changes in this README
-
-## 📝 Notes
-
-- **Never commit `secrets.yaml`** to version control
-- Always backup before major changes
-- Test automations thoroughly
-- Keep Home Assistant updated
-- Monitor system resources
+**Custom dashboards and camera timelapse system for your Home Assistant setup**
 
 ---
 
-**Happy Home Automating! 🎉**
+## 📦 What's Included
 
-*Last updated: December 2025*
+### 🎨 Custom Dashboards
+
+**1. Cameras & Security Dashboard** 📹
+- Live camera feeds (Front Porch & West Window)
+- Pan/Tilt/Zoom controls
+- Motion & person detection toggles
+- Timelapse controls (Start, Stop, Generate Video)
+- Door/window sensors
+- Motion sensor status
+- Complete security overview
+
+**2. Lighting Control Dashboard** 💡
+- Master controls for all lights
+- Room-by-room organization:
+  - Living Room
+  - Kitchen
+  - Bedrooms (Fuzy's Room, JR's Room)
+- WLED strip controls (10+ strips!):
+  - Bahai Star
+  - Glass Sculpture
+  - JR's Crystal & Fixtures
+  - LR Wall Fixture
+  - 16x32 Grid
+  - Tool Rack
+  - And more!
+- Scene selection
+- WLED preset controls
+- Speed, intensity, and color palette adjustments
+
+**3. System Monitoring Dashboard** 📊
+- Backup status
+- System updates
+- Power consumption monitoring:
+  - 3D Printer
+  - Computer Rack
+  - Various lights and devices
+- Temperature & humidity sensors:
+  - Living Room
+  - Outside
+  - 3D Printer Chamber
+  - Plant sensor
+- Device tracking (FuzzBook II, WindShear II, Glass Cockpit II)
+
+### 🎬 Camera Timelapse System
+
+**Features:**
+- Automated snapshot capture at configurable intervals
+- Support for both TP-Link cameras
+- Start/Stop controls via dashboard
+- Automatic video generation (MP4)
+- Snapshot management (view, count, clear)
+- Adjustable settings (interval, quality, speed)
+
+**Use Cases:**
+- Construction/renovation progress
+- Plant growth monitoring
+- Weather/sky timelapses
+- Daily activity monitoring
+- Artistic projects
+
+---
+
+## 🚀 Quick Start
+
+### Installation
+
+1. **Read the Installation Guide**: [`INSTALLATION_GUIDE.md`](INSTALLATION_GUIDE.md)
+2. **Follow step-by-step instructions** to:
+   - Install dashboards
+   - Configure timelapse system
+   - Test everything
+
+### Time Required
+- **Dashboard installation**: 15-20 minutes
+- **Timelapse setup**: 20-30 minutes
+- **Testing**: 10-15 minutes
+- **Total**: ~1 hour
+
+---
+
+## 📁 Repository Structure
+
+```
+.
+├── INSTALLATION_GUIDE.md          # Complete installation instructions
+├── README.md                      # This file
+├── QUICK_REFERENCE.md            # Quick reference for common tasks
+├── UPGRADE_CHECKLIST.md          # Guide for safe HA upgrades
+│
+├── dashboards_for_ha/            # Dashboard configurations
+│   ├── cameras_security.yaml     # Cameras & security dashboard
+│   ├── lighting_control.yaml     # Lighting control dashboard
+│   └── system_monitoring.yaml    # System monitoring dashboard
+│
+├── automations_for_ha/           # Automation configurations
+│   ├── timelapse_config.yaml     # Input booleans & sensors
+│   ├── timelapse_automations.yaml # Timelapse capture automations
+│   └── timelapse_shell_commands.yaml # Shell commands for video
+│
+└── scripts_for_ha/               # Script configurations
+    └── timelapse_scripts.yaml    # All timelapse scripts
+```
+
+---
+
+## 🎯 Features by Dashboard
+
+### Cameras & Security
+
+| Feature | Description |
+|---------|-------------|
+| Live Feeds | Real-time camera viewing |
+| Pan/Tilt Control | Manual camera positioning |
+| Motion Detection | Toggle detection on/off |
+| Person Detection | AI person detection |
+| Timelapse Controls | Start, stop, generate videos |
+| Snapshot Management | Manual snapshots & clearing |
+| Signal Strength | Monitor camera connectivity |
+| Door/Window Sensors | Security sensor status |
+
+### Lighting Control
+
+| Feature | Description |
+|---------|-------------|
+| Master Controls | Control all lights at once |
+| Room Organization | By-room light grouping |
+| WLED Presets | Built-in effect presets |
+| Speed & Intensity | Fine-tune animations |
+| Color Palettes | Preset color schemes |
+| Scenes | One-tap lighting scenes |
+| Power Monitoring | Track energy usage |
+| Quick Actions | Favorite light configurations |
+
+### System Monitoring
+
+| Feature | Description |
+|---------|-------------|
+| Backup Tracking | Monitor automatic backups |
+| Update Alerts | Home Assistant updates |
+| Power Usage | Real-time consumption |
+| Energy Statistics | Daily/monthly tracking |
+| Temperature Monitoring | Multi-room sensors |
+| Device Tracking | Mac, iPhone, iPad presence |
+| Battery Levels | All device batteries |
+| Network Status | Wi-Fi & connectivity |
+
+---
+
+## 🎬 Timelapse System
+
+### Quick Timelapse Workflow
+
+1. **Navigate**: Cameras & Security dashboard
+2. **Start**: Click "Start Timelapse" button
+3. **Wait**: Let it capture (minutes to days)
+4. **Stop**: Click "Stop Timelapse" button
+5. **Generate**: Click "Generate Video" button
+6. **Access**: `http://YOUR-HA-IP:8123/local/timelapses/`
+
+### Settings
+
+| Setting | Default | Adjustable Range |
+|---------|---------|------------------|
+| Snapshot Interval | 60 seconds | 10-3600 seconds |
+| Video Framerate | 30 fps | 10-60 fps |
+| Video Quality (CRF) | 23 | 18-28 |
+| Format | MP4 (H.264) | - |
+
+### Storage
+
+- **Snapshots**: `/config/www/timelapses/[camera_name]/`
+- **Videos**: `/config/www/timelapses/`
+- **Web Access**: `http://YOUR-HA-IP:8123/local/timelapses/`
+
+### Requirements
+
+- ✅ Home Assistant with camera integration
+- ✅ TP-Link cameras (or any camera entity)
+- ✅ Sufficient storage space
+- ✅ FFmpeg (for video generation)
+
+---
+
+## 📚 Documentation
+
+| Document | Purpose |
+|----------|---------|
+| **INSTALLATION_GUIDE.md** | Complete installation instructions |
+| **QUICK_REFERENCE.md** | Quick lookup for common tasks |
+| **UPGRADE_CHECKLIST.md** | Safe Home Assistant upgrade process |
+| **README.md** | Overview and features (this file) |
+
+---
+
+## 🔧 Configuration Files
+
+### Your Home Assistant Devices
+
+Based on your entity list, this configuration includes:
+
+**Cameras:**
+- Front Porch (TP-Link with Pan/Tilt)
+- West Window (TP-Link)
+
+**Lighting:**
+- 10+ WLED strips
+- Philips Hue bulbs
+- TP-Link smart bulbs
+- Various smart switches
+
+**Sensors:**
+- Govee temp/humidity (3 locations)
+- Motion sensors (kitchen, living room)
+- Door/window sensor (Shelly BLU)
+- Plant sensor
+
+**Smart Home:**
+- Apple TV
+- Sonos speaker
+- Power monitoring plugs
+- Presence detection
+
+---
+
+## 💡 Tips & Tricks
+
+### Lighting
+
+- **Save Scenes**: Use "Capture Current Scene" to save current light states
+- **WLED Sync**: Enable sync between multiple WLED strips
+- **Power Monitoring**: Track which lights use most energy
+- **Automations**: Link with motion sensors for automatic lights
+
+### Timelapses
+
+- **Short Tests**: Always test with 2-3 minute timelapse first
+- **Storage Check**: Monitor disk space for long captures
+- **Interval Guide**:
+  - Fast action (1-30 sec)
+  - Normal activity (1-5 min)
+  - Slow changes (10-60 min)
+- **Video Quality**: Use CRF 18-20 for high quality, 24-28 for smaller files
+
+### System
+
+- **Auto Backups**: Already configured in your HA
+- **Update Tracking**: Check System dashboard before updates
+- **Power Usage**: Identify energy hogs
+- **Temperature Alerts**: Set up automations for temperature thresholds
+
+---
+
+## 🆘 Troubleshooting
+
+### Dashboard Issues
+
+**Problem**: Entity not found errors
+**Solution**: Normal if you don't have all entities. Edit dashboard to remove unused cards.
+
+**Problem**: Dashboard won't load
+**Solution**: Check YAML syntax, refresh browser (Ctrl+F5).
+
+### Timelapse Issues
+
+**Problem**: No snapshots captured
+**Solution**: Check automation is enabled, camera is accessible, directories exist.
+
+**Problem**: Video generation fails
+**Solution**: Install ffmpeg (see INSTALLATION_GUIDE.md).
+
+**Problem**: Can't access videos
+**Solution**: Use `/local/timelapses/` not `/config/www/timelapses/`.
+
+### General
+
+- Check **Settings → System → Logs** for errors
+- Verify configuration: **Developer Tools → YAML → Check Configuration**
+- Restart Home Assistant if changes don't appear
+- See INSTALLATION_GUIDE.md for detailed troubleshooting
+
+---
+
+## 🔄 Updates & Maintenance
+
+### Keeping Your Setup Updated
+
+1. **Backup First**: Always backup before making changes
+2. **Test Changes**: Use YAML configuration checker
+3. **Monitor Logs**: Check for errors after updates
+4. **Clean Storage**: Periodically delete old timelapse files
+
+### Before Home Assistant Updates
+
+1. Read release notes for breaking changes
+2. Create manual backup
+3. Check add-on compatibility
+4. See UPGRADE_CHECKLIST.md for full process
+
+---
+
+## 🎓 Learning Resources
+
+- [Home Assistant Documentation](https://www.home-assistant.io/docs/)
+- [WLED Documentation](https://kno.wled.ge/)
+- [Home Assistant Community](https://community.home-assistant.io/)
+- [FFmpeg Documentation](https://ffmpeg.org/documentation.html)
+
+---
+
+## 📝 Customization
+
+These configurations are templates! Feel free to:
+
+- ✏️ **Edit dashboards** to match your preferences
+- 🎨 **Adjust colors** and themes
+- 🔧 **Add/remove cards** for your devices
+- ⚙️ **Modify timelapse settings** for your needs
+- 📊 **Create new views** for additional organization
+
+All files are heavily commented to guide customization.
+
+---
+
+## ✅ Quick Checklist
+
+- [ ] Read INSTALLATION_GUIDE.md
+- [ ] Install all 3 dashboards
+- [ ] Configure timelapse system
+- [ ] Test camera snapshots
+- [ ] Run test timelapse (2-3 minutes)
+- [ ] Generate test video
+- [ ] Customize dashboards for your needs
+- [ ] Set up automations
+- [ ] Bookmark timelapse URL
+- [ ] Enjoy your pimped out Home Assistant! 🎉
+
+---
+
+## 🚀 Your Setup
+
+**What You Have:**
+- 2 TP-Link cameras with pan/tilt
+- 10+ WLED strips throughout the house
+- Multiple Philips Hue bulbs
+- Govee temperature sensors
+- Motion & presence sensors
+- Power monitoring
+- Apple TV & Sonos
+- Complete smart home ecosystem!
+
+**What This Adds:**
+- Professional dashboards
+- Camera timelapse capability
+- Better organization
+- Quick controls
+- Power monitoring views
+- System health tracking
+
+---
+
+**Questions?** Check the INSTALLATION_GUIDE.md or Home Assistant community forums.
+
+**Ready to start?** Head to [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md)!
+
+---
+
+*Last Updated: January 2026*
+*Compatible with: Home Assistant 2024.1+*
