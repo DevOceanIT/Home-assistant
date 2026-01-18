@@ -1,0 +1,303 @@
+###############################################################################
+# Home Assistant Lighting Scripts
+# Reusable scripts for smooth transitions and coordinated lighting effects
+###############################################################################
+
+# =============================================================================
+# SUNSET CROSSFADE - 60 Minute Imperceptible Transition
+# =============================================================================
+
+sunset_crossfade_60min:
+  alias: "Sunset Crossfade 60 Minutes"
+  description: "Smooth 60-minute transition from daylight to evening lighting"
+  sequence:
+    # Stage 1: 5500K → 4500K (0-15 min)
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 4500
+        brightness_pct: 85
+        transition: 900  # 15 minutes
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 235, 205]  # 4500K equivalent
+        brightness_pct: 80
+        transition: 900
+
+    - delay: "00:15:00"
+
+    # Stage 2: 4500K → 3500K (15-30 min)
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 3500
+        brightness_pct: 70
+        transition: 900
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 227, 188]  # 3500K equivalent
+        brightness_pct: 65
+        transition: 900
+
+    - delay: "00:15:00"
+
+    # Stage 3: 3500K → 2700K (30-45 min)
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 2700
+        brightness_pct: 55
+        transition: 900
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 197, 143]  # 2700K equivalent
+        brightness_pct: 50
+        transition: 900
+
+    - delay: "00:15:00"
+
+    # Stage 4: 2700K → 2200K (45-60 min)
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 2200
+        brightness_pct: 45
+        transition: 900
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 147, 41]  # 2200K warm glow
+        brightness_pct: 40
+        transition: 900
+  mode: single
+  icon: mdi:weather-sunset
+
+# =============================================================================
+# SUNRISE TRANSITION - 30 Minute Gradual Brightening
+# =============================================================================
+
+sunrise_transition_30min:
+  alias: "Sunrise Transition 30 Minutes"
+  description: "Gradual morning brightening over 30 minutes"
+  sequence:
+    # Stage 1: Start at warm 2200K, low brightness (0-10 min)
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 2700
+        brightness_pct: 20
+        transition: 600  # 10 minutes
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 197, 143]  # 2700K
+        brightness_pct: 15
+        transition: 600
+
+    - delay: "00:10:00"
+
+    # Stage 2: Increase to 3500K (10-20 min)
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 3500
+        brightness_pct: 50
+        transition: 600
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 227, 188]  # 3500K
+        brightness_pct: 45
+        transition: 600
+
+    - delay: "00:10:00"
+
+    # Stage 3: Final daylight 5000K (20-30 min)
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 5000
+        brightness_pct: 75
+        transition: 600
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 244, 229]  # 5000K
+        brightness_pct: 70
+        transition: 600
+  mode: single
+  icon: mdi:weather-sunrise
+
+# =============================================================================
+# QUICK LIGHTING SCENES
+# =============================================================================
+
+activate_movie_mode:
+  alias: "Movie Mode"
+  description: "Dim warm lighting for movie watching"
+  sequence:
+    - service: light.turn_on
+      target:
+        entity_id: light.all_main_lights
+      data:
+        color_temp_kelvin: 2200
+        brightness_pct: 15
+        transition: 2
+    - service: light.turn_on
+      target:
+        entity_id: light.all_wled
+      data:
+        rgb_color: [255, 100, 0]  # Deep warm orange
+        brightness_pct: 10
+        transition: 2
+  mode: single
+  icon: mdi:movie
+
+activate_reading_mode:
+  alias: "Reading Mode"
+  description: "Bright neutral lighting for reading"
+  sequence:
+    - service: light.turn_on
+      target:
+        entity_id: light.all_main_lights
+      data:
+        color_temp_kelvin: 4000
+        brightness_pct: 90
+        transition: 2
+    - service: light.turn_on
+      target:
+        entity_id: light.reading_lamp
+      data:
+        color_temp_kelvin: 4000
+        brightness_pct: 100
+        transition: 2
+  mode: single
+  icon: mdi:book-open-page-variant
+
+activate_night_mode:
+  alias: "Night Mode"
+  description: "Very dim warm lighting for nighttime"
+  sequence:
+    - service: light.turn_on
+      target:
+        entity_id: light.all_main_lights
+      data:
+        color_temp_kelvin: 2000
+        brightness_pct: 5
+        transition: 3
+    - service: light.turn_on
+      target:
+        entity_id: light.all_wled
+      data:
+        rgb_color: [255, 50, 0]  # Deep red-orange
+        brightness_pct: 5
+        transition: 3
+  mode: single
+  icon: mdi:weather-night
+
+activate_party_mode:
+  alias: "Party Mode"
+  description: "Colorful dynamic lighting"
+  sequence:
+    - service: light.turn_on
+      target:
+        entity_id: light.all_wled
+      data:
+        effect: "Rainbow"
+        brightness_pct: 80
+    - service: light.turn_on
+      target:
+        entity_id: light.all_main_lights
+      data:
+        color_temp_kelvin: 4000
+        brightness_pct: 70
+        transition: 1
+  mode: single
+  icon: mdi:party-popper
+
+all_lights_off:
+  alias: "All Lights Off"
+  description: "Turn off all lights smoothly"
+  sequence:
+    - service: light.turn_off
+      target:
+        entity_id:
+          - light.all_main_lights
+          - light.all_wled
+      data:
+        transition: 3
+  mode: single
+  icon: mdi:lightbulb-off

@@ -1,0 +1,28 @@
+# Home Assistant specific
+secrets.yaml
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.sqlite
+*.pid
+
+# Backup files
+*.backup
+*.bak
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp
