@@ -1,0 +1,359 @@
+###############################################################################
+# Lighting Control Dashboard
+# Complete dashboard for Home Assistant lighting system
+# To use: Copy to Lovelace dashboard in raw configuration editor
+###############################################################################
+
+title: Lighting Control
+path: lighting
+icon: mdi:lightbulb-group
+badges: []
+cards:
+  # ==========================================================================
+  # QUICK SCENE CONTROLS
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 🎬 Quick Scenes
+          Tap to activate preset lighting scenes
+
+      - type: horizontal-stack
+        cards:
+          - type: button
+            entity: script.activate_movie_mode
+            name: Movie
+            icon: mdi:movie
+            tap_action:
+              action: call-service
+              service: script.activate_movie_mode
+            show_state: false
+
+          - type: button
+            entity: script.activate_reading_mode
+            name: Reading
+            icon: mdi:book-open-page-variant
+            tap_action:
+              action: call-service
+              service: script.activate_reading_mode
+            show_state: false
+
+          - type: button
+            entity: script.activate_night_mode
+            name: Night
+            icon: mdi:weather-night
+            tap_action:
+              action: call-service
+              service: script.activate_night_mode
+            show_state: false
+
+      - type: horizontal-stack
+        cards:
+          - type: button
+            entity: script.activate_party_mode
+            name: Party
+            icon: mdi:party-popper
+            tap_action:
+              action: call-service
+              service: script.activate_party_mode
+            show_state: false
+
+          - type: button
+            entity: script.all_lights_off
+            name: All Off
+            icon: mdi:lightbulb-off
+            tap_action:
+              action: call-service
+              service: script.all_lights_off
+            show_state: false
+            icon_height: 40px
+
+  # ==========================================================================
+  # MAIN LIGHT CONTROLS
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 💡 Main Lights
+
+      - type: light
+        entity: light.all_main_lights
+        name: All Main Lights
+
+      - type: horizontal-stack
+        cards:
+          - type: light
+            entity: light.living_room
+            name: Living Room
+
+          - type: light
+            entity: light.smart_rgbtw_bulb
+            name: Front Window
+
+      - type: horizontal-stack
+        cards:
+          - type: light
+            entity: light.smart_rgbtw_bulb_2
+            name: Farmer Lamp
+
+          - type: light
+            entity: light.reading_lamp
+            name: Reading Lamp
+
+  # ==========================================================================
+  # KITCHEN LIGHTS
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 🍳 Kitchen Lights
+
+      - type: horizontal-stack
+        cards:
+          - type: light
+            entity: light.kitchen_counter
+            name: Counter
+
+          - type: light
+            entity: light.stove_lights
+            name: Stove
+
+      - type: light
+        entity: light.kitchen_toe_kick
+        name: Toe Kick
+
+  # ==========================================================================
+  # WLED DEVICES
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 🌈 WLED Ambient Lighting
+
+      - type: light
+        entity: light.all_wled
+        name: All WLED Devices
+
+      - type: horizontal-stack
+        cards:
+          - type: light
+            entity: light.bahai_star
+            name: Bahai Star
+
+          - type: light
+            entity: light.glass_sculpture
+            name: Glass Sculpture
+
+      - type: horizontal-stack
+        cards:
+          - type: light
+            entity: light.tool_rack_in_living_room
+            name: Tool Rack
+
+          - type: light
+            entity: light.lr_wall_fixture
+            name: Wall Fixture
+
+      - type: horizontal-stack
+        cards:
+          - type: light
+            entity: light.eternaglo_plus
+            name: Eternaglo Plus
+
+          - type: light
+            entity: light.jrs_fixture
+            name: JR's Fixture
+
+  # ==========================================================================
+  # AUTOMATION STATUS & CONTROLS
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # ⚙️ Automation Status
+
+      - type: entities
+        title: System Modes
+        entities:
+          - entity: input_boolean.lighting_manual_override
+            name: Manual Override (2hr pause)
+            icon: mdi:hand-back-right
+          - entity: input_boolean.vacation_mode
+            name: Vacation Mode
+            icon: mdi:beach
+          - entity: input_boolean.guest_mode
+            name: Guest Mode
+            icon: mdi:account-multiple
+
+      - type: entities
+        title: Active Automations
+        entities:
+          - entity: automation.work_schedule_activate
+            name: "⏰ Work Mode (8 AM)"
+          - entity: automation.work_schedule_deactivate
+            name: "🕔 Work End (5 PM)"
+          - entity: automation.sunset_crossfade_start
+            name: "🌅 Sunset Crossfade"
+          - entity: automation.sunrise_morning_transition
+            name: "☀️ Sunrise Brightening"
+          - entity: automation.presence_brightness_boost
+            name: "👤 Presence Boost"
+          - entity: automation.kitchen_motion_on
+            name: "🍳 Kitchen Motion"
+
+  # ==========================================================================
+  # SUNRISE/SUNSET SCRIPTS
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 🌄 Transition Scripts
+          Manual triggers for sunrise/sunset effects
+
+      - type: entities
+        entities:
+          - entity: script.sunset_crossfade_60min
+            name: Sunset Crossfade (60 min)
+            icon: mdi:weather-sunset
+            tap_action:
+              action: call-service
+              service: script.sunset_crossfade_60min
+
+          - entity: script.sunrise_transition_30min
+            name: Sunrise Transition (30 min)
+            icon: mdi:weather-sunrise
+            tap_action:
+              action: call-service
+              service: script.sunrise_transition_30min
+
+  # ==========================================================================
+  # SENSORS & STATUS
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 📊 Sensors & Status
+
+      - type: entities
+        title: Presence Detection
+        entities:
+          - entity: binary_sensor.presence_filtered
+            name: Main Presence
+          - entity: binary_sensor.living_room_presence_sensor
+            name: Living Room
+          - entity: binary_sensor.kitchen_motion_sensor
+            name: Kitchen Motion
+
+      - type: entities
+        title: Sun & Time
+        entities:
+          - entity: sun.sun
+            name: Sun
+          - type: attribute
+            entity: sun.sun
+            attribute: elevation
+            name: Sun Elevation
+          - type: attribute
+            entity: sun.sun
+            attribute: next_rising
+            name: Next Sunrise
+          - type: attribute
+            entity: sun.sun
+            attribute: next_setting
+            name: Next Sunset
+
+  # ==========================================================================
+  # BEDROOM LIGHTS (If Applicable)
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 🛏️ Bedroom Lights
+
+      - type: horizontal-stack
+        cards:
+          - type: light
+            entity: light.fuzy_s_room
+            name: Fuzy's Room
+
+          - type: light
+            entity: light.jr_s_room
+            name: JR's Room
+
+      - type: light
+        entity: light.bedroom_light_string
+        name: Bedroom String
+
+  # ==========================================================================
+  # SYSTEM HEALTH
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # 🏥 System Health
+          Device connection status
+
+      - type: entity-filter
+        entities:
+          - light.bahai_star
+          - light.glass_sculpture
+          - light.tool_rack_in_living_room
+          - light.lr_wall_fixture
+          - light.eternaglo_plus
+          - light.jrs_fixture
+          - light.living_room
+          - light.kitchen_counter
+          - light.stove_lights
+        state_filter:
+          - "unavailable"
+          - "unknown"
+        card:
+          type: entities
+          title: Offline Devices
+        show_empty: false
+
+  # ==========================================================================
+  # QUICK ACTIONS
+  # ==========================================================================
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          # ⚡ Quick Actions
+
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: Restart Automations
+            icon: mdi:restart
+            tap_action:
+              action: call-service
+              service: automation.reload
+
+          - type: button
+            name: Reload Scripts
+            icon: mdi:script-text
+            tap_action:
+              action: call-service
+              service: script.reload
+
+      - type: entities
+        entities:
+          - entity: input_boolean.lighting_manual_override
+            type: button
+            name: Clear Manual Override
+            icon: mdi:refresh
+            tap_action:
+              action: call-service
+              service: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.lighting_manual_override

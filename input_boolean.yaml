@@ -1,0 +1,19 @@
+###############################################################################
+# Input Booleans for Lighting System
+# Manual override detection and mode toggles
+###############################################################################
+
+lighting_manual_override:
+  name: Manual Lighting Override
+  initial: off
+  icon: mdi:hand-back-right
+
+vacation_mode:
+  name: Vacation Mode
+  initial: off
+  icon: mdi:beach
+
+guest_mode:
+  name: Guest Mode
+  initial: off
+  icon: mdi:account-multiple

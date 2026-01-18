@@ -1,0 +1,348 @@
+###############################################################################
+# Home Assistant Lighting Automations - WITH MANUAL OVERRIDE PROTECTION
+# Complete lighting control system with workday schedules and sunset transitions
+# All automations respect manual override mode
+###############################################################################
+
+# =============================================================================
+# WORKDAY LIGHTING - 8 AM to 5 PM, 3500K for alertness
+# =============================================================================
+
+- id: work_schedule_activate
+  alias: "⏰ Work Schedule - Activate (8 AM)"
+  description: "Activate work mode at 8 AM weekdays with 3500K lighting"
+  trigger:
+    - platform: time
+      at: "08:00:00"
+  condition:
+    - condition: time
+      weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+    # Don't activate if manual override is on
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    # Set main lights to 3500K for productivity
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 3500
+        brightness_pct: 100
+        transition: 5
+
+    # Kitchen lights to 3500K
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_counter
+          - light.stove_lights
+      data:
+        color_temp_kelvin: 3500
+        brightness_pct: 100
+        transition: 5
+
+    # WLED devices - warm white equivalent to 3500K
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 227, 188]
+        brightness_pct: 100
+        transition: 5
+
+    # Notification
+    - service: persistent_notification.create
+      data:
+        title: "Work Mode Active"
+        message: "Lights set to 3500K, 100% for productivity"
+        notification_id: work_mode_on
+  mode: single
+
+- id: work_schedule_deactivate
+  alias: "🕔 Work Schedule - Deactivate (5 PM)"
+  description: "End work mode at 5 PM and return to normal lighting"
+  trigger:
+    - platform: time
+      at: "17:00:00"
+  condition:
+    - condition: time
+      weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    # Return to neutral 4000K
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 4000
+        brightness_pct: 80
+        transition: 10
+
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_counter
+          - light.stove_lights
+      data:
+        color_temp_kelvin: 4000
+        brightness_pct: 80
+        transition: 10
+
+    # WLED to 4000K equivalent
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 240, 214]
+        brightness_pct: 75
+        transition: 10
+
+    # Clear notification
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: work_mode_on
+  mode: single
+
+# =============================================================================
+# PRESENCE-BASED BRIGHTNESS ADJUSTMENTS
+# =============================================================================
+
+- id: presence_brightness_boost
+  alias: "👤 Presence - Brightness Boost"
+  description: "Increase brightness when presence detected"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.presence_filtered
+      to: "on"
+  condition:
+    - condition: sun
+      after: sunset
+      before: sunrise
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.all_main_lights
+      data:
+        brightness_step_pct: 15
+        transition: 2
+  mode: single
+
+- id: presence_dim_lights
+  alias: "👤 Presence - Dim After 15 Minutes"
+  description: "Dim lights when no presence detected for 15 minutes"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.presence_filtered
+      to: "off"
+      for:
+        minutes: 15
+  condition:
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.all_main_lights
+      data:
+        brightness_pct: 30
+        transition: 5
+  mode: single
+
+# =============================================================================
+# SUNSET CROSSFADE - 60 minute imperceptible transition at 4° sun elevation
+# =============================================================================
+
+- id: sunset_crossfade_start
+  alias: "🌅 Sunset Crossfade - Start at 4° Sun Elevation"
+  description: "Begin 60-minute sunset crossfade when sun reaches 4° elevation"
+  trigger:
+    - platform: numeric_state
+      entity_id: sun.sun
+      attribute: elevation
+      below: 4
+  condition:
+    # Only trigger during evening (not morning)
+    - condition: sun
+      before: sunrise
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: script.sunset_crossfade_60min
+  mode: single
+
+- id: sunset_evening_final
+  alias: "🌙 Sunset - Evening Final State"
+  description: "Set final warm evening lighting after sunset"
+  trigger:
+    - platform: sun
+      event: sunset
+      offset: "+01:00:00"
+  condition:
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    # Main lights to warm 2200K
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.living_room
+          - light.smart_rgbtw_bulb
+          - light.smart_rgbtw_bulb_2
+      data:
+        color_temp_kelvin: 2200
+        brightness_pct: 45
+        transition: 10
+
+    # Kitchen to warm
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_counter
+          - light.stove_lights
+      data:
+        color_temp_kelvin: 2200
+        brightness_pct: 40
+        transition: 10
+
+    # WLED warm glow
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.tool_rack_in_living_room
+          - light.glass_sculpture
+          - light.lr_wall_fixture
+          - light.bahai_star
+      data:
+        rgb_color: [255, 147, 41]
+        brightness_pct: 40
+        transition: 10
+  mode: single
+
+# =============================================================================
+# SUNRISE GRADUAL BRIGHTENING
+# =============================================================================
+
+- id: sunrise_morning_transition
+  alias: "☀️ Sunrise - Morning Gradual Brightening"
+  description: "Gradual morning brightening starting 30 minutes before sunrise"
+  trigger:
+    - platform: sun
+      event: sunrise
+      offset: "-00:30:00"
+  condition:
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: script.sunrise_transition_30min
+  mode: single
+
+# =============================================================================
+# MOTION-BASED KITCHEN LIGHTING
+# =============================================================================
+
+- id: kitchen_motion_on
+  alias: "🍳 Kitchen - Motion On"
+  description: "Turn on kitchen lights when motion detected"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.kitchen_motion_sensor
+      to: "on"
+  condition:
+    - condition: state
+      entity_id: light.kitchen_counter
+      state: "off"
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_counter
+          - light.stove_lights
+      data:
+        brightness_pct: 80
+        transition: 1
+  mode: single
+
+- id: kitchen_motion_off
+  alias: "🍳 Kitchen - Motion Off After 5 Minutes"
+  description: "Turn off kitchen lights 5 minutes after no motion"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.kitchen_motion_sensor
+      to: "off"
+      for:
+        minutes: 5
+  condition:
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: light.turn_off
+      target:
+        entity_id:
+          - light.kitchen_counter
+          - light.stove_lights
+      data:
+        transition: 3
+  mode: single
+
+# =============================================================================
+# WLED SCENE COORDINATION
+# =============================================================================
+
+- id: wled_sync_with_main_lights
+  alias: "💡 WLED - Sync with Main Lights"
+  description: "Keep WLED devices in sync with main lighting changes"
+  trigger:
+    - platform: state
+      entity_id: light.living_room
+  condition:
+    - condition: template
+      value_template: "{{ trigger.to_state.state == 'on' }}"
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.all_wled
+      data:
+        brightness_pct: "{{ state_attr('light.living_room', 'brightness') | int * 100 / 255 | int }}"
+        transition: 2
+  mode: single

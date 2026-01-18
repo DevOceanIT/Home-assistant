@@ -1,0 +1,226 @@
+###############################################################################
+# Automation Verification System
+# Checks that lighting commands actually worked and retries if needed
+###############################################################################
+
+- id: verify_workday_activation
+  alias: "✅ Verify Work Mode Activation"
+  description: "Check that work lighting activated correctly"
+  trigger:
+    - platform: state
+      entity_id: light.living_room
+      for:
+        seconds: 10
+  condition:
+    # Only after work schedule activation time
+    - condition: time
+      after: "08:00:00"
+      before: "08:05:00"
+    - condition: time
+      weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+  action:
+    # Check if lights are at correct settings
+    - choose:
+        # If NOT at 3500K or NOT at high brightness
+        - conditions:
+            - condition: or
+              conditions:
+                - condition: template
+                  value_template: >
+                    {{ state_attr('light.living_room', 'color_temp_kelvin') | int != 3500 }}
+                - condition: template
+                  value_template: >
+                    {{ state_attr('light.living_room', 'brightness') | int < 250 }}
+          sequence:
+            # Retry the work mode activation
+            - service: light.turn_on
+              target:
+                entity_id:
+                  - light.living_room
+                  - light.smart_rgbtw_bulb
+                  - light.smart_rgbtw_bulb_2
+              data:
+                color_temp_kelvin: 3500
+                brightness_pct: 100
+                transition: 2
+
+            # Log the retry
+            - service: logbook.log
+              data:
+                name: "Work Mode Verification"
+                message: "Retried work mode activation - lights were not at correct settings"
+
+            # Notify if retry also fails
+            - delay:
+                seconds: 15
+            - condition: template
+              value_template: >
+                {{ state_attr('light.living_room', 'color_temp_kelvin') | int != 3500 }}
+            - service: persistent_notification.create
+              data:
+                title: "⚠️ Work Mode Failed"
+                message: "Work lighting failed to activate correctly. Check lights manually."
+                notification_id: work_mode_failed
+  mode: single
+
+- id: verify_lights_responsive
+  alias: "🔍 Verify Lights Are Responsive"
+  description: "Periodic check that lights respond to commands"
+  trigger:
+    - platform: time_pattern
+      hours: "/3"  # Every 3 hours
+  action:
+    # Get current state
+    - variables:
+        living_room_state: "{{ states('light.living_room') }}"
+
+    # Send a test command (adjust brightness by 1%)
+    - service: light.turn_on
+      target:
+        entity_id: light.living_room
+      data:
+        brightness_step_pct: 1
+        transition: 0
+
+    # Wait for response
+    - delay:
+        seconds: 5
+
+    # Check if light responded
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ states('light.living_room') == 'unavailable' }}"
+          sequence:
+            - service: persistent_notification.create
+              data:
+                title: "⚠️ Light Unresponsive"
+                message: "Living room light is not responding. Check connection."
+                notification_id: light_unresponsive
+
+            - service: logbook.log
+              data:
+                name: "Light Health Check"
+                message: "Living room light failed health check - unavailable"
+  mode: single
+
+- id: sunset_crossfade_verification
+  alias: "✅ Verify Sunset Crossfade Started"
+  description: "Confirm sunset script is running"
+  trigger:
+    - platform: state
+      entity_id: script.sunset_crossfade_60min
+      to: "on"
+  action:
+    # Wait 2 minutes into the script
+    - delay:
+        minutes: 2
+
+    # Check if lights have started transitioning
+    - choose:
+        - conditions:
+            # If living room is still at daytime brightness
+            - condition: template
+              value_template: >
+                {{ state_attr('light.living_room', 'brightness') | int > 240 }}
+          sequence:
+            - service: logbook.log
+              data:
+                name: "Sunset Crossfade"
+                message: "Sunset crossfade may not be working - brightness still high"
+
+            # Don't notify yet, might be expected behavior
+  mode: single
+
+- id: kitchen_motion_failure_detection
+  alias: "⚠️ Kitchen Motion - Failure Detection"
+  description: "Alert if kitchen motion sensor stops working"
+  trigger:
+    # If motion sensor hasn't changed state in 24 hours
+    - platform: state
+      entity_id: binary_sensor.kitchen_motion_sensor
+      for:
+        hours: 24
+  action:
+    - service: persistent_notification.create
+      data:
+        title: "⚠️ Kitchen Motion Sensor Issue"
+        message: "Kitchen motion sensor hasn't detected changes in 24 hours. Check battery/connection."
+        notification_id: kitchen_sensor_stuck
+
+    - service: logbook.log
+      data:
+        name: "Sensor Health Check"
+        message: "Kitchen motion sensor may be stuck or offline"
+  mode: single
+
+- id: wled_connection_check
+  alias: "🌈 WLED Connection Health Check"
+  description: "Verify WLED devices are connected"
+  trigger:
+    - platform: time_pattern
+      hours: "/6"  # Every 6 hours
+  action:
+    - choose:
+        # Check each WLED device
+        - conditions:
+            - condition: state
+              entity_id: light.bahai_star
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "Bahai Star WLED is unavailable"
+
+        - conditions:
+            - condition: state
+              entity_id: light.glass_sculpture
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "Glass Sculpture WLED is unavailable"
+
+        - conditions:
+            - condition: state
+              entity_id: light.tool_rack_in_living_room
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "Tool Rack WLED is unavailable"
+
+        - conditions:
+            - condition: state
+              entity_id: light.lr_wall_fixture
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "LR Wall Fixture WLED is unavailable"
+  mode: single
+
+- id: presence_sensor_health_check
+  alias: "👁️ Presence Sensor Health Check"
+  description: "Verify presence sensor is functioning"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.presence_filtered
+      for:
+        hours: 12
+  action:
+    - service: persistent_notification.create
+      data:
+        title: "⚠️ Presence Sensor Alert"
+        message: "Presence sensor state hasn't changed in 12 hours. Verify it's working."
+        notification_id: presence_sensor_check
+  mode: single
