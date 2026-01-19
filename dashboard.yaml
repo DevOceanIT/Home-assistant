@@ -1,0 +1,320 @@
+views:
+  - title: Lighting Control
+    path: lighting-compact
+    icon: mdi:lightbulb-group
+    badges: []
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: button
+            entity: script.activate_movie_mode
+            name: Movie
+            icon: mdi:movie
+            tap_action:
+              action: call-service
+              service: script.activate_movie_mode
+            icon_height: 20px
+            show_state: false
+          - type: button
+            entity: script.activate_reading_mode
+            name: Read
+            icon: mdi:book-open-page-variant
+            tap_action:
+              action: call-service
+              service: script.activate_reading_mode
+            icon_height: 20px
+            show_state: false
+          - type: button
+            entity: script.activate_night_mode
+            name: Night
+            icon: mdi:weather-night
+            tap_action:
+              action: call-service
+              service: script.activate_night_mode
+            icon_height: 20px
+            show_state: false
+          - type: button
+            entity: script.activate_party_mode
+            name: Party
+            icon: mdi:party-popper
+            tap_action:
+              action: call-service
+              service: script.activate_party_mode
+            icon_height: 20px
+            show_state: false
+          - type: button
+            entity: script.all_lights_off
+            name: All Off
+            icon: mdi:lightbulb-off
+            tap_action:
+              action: call-service
+              service: script.all_lights_off
+            icon_height: 20px
+            show_state: false
+
+      - type: horizontal-stack
+        cards:
+          - type: entities
+            title: 💡 Lux Levels
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: sensor.living_room_presence_sensor_illuminance
+                name: Living Room
+              - entity: sensor.presence_illuminance
+                name: Presence
+              - entity: sensor.shelly_blu_door_window_631e_illuminance
+                name: Window/Door
+              - entity: sensor.plant_sensor_cd55_illuminance
+                name: Plant
+          - type: entities
+            title: 🌱 Plant Health
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: sensor.plant_sensor_cd55_moisture
+                name: Moisture
+              - entity: sensor.plant_sensor_cd55_conductivity
+                name: Fertility
+              - entity: sensor.plant_sensor_cd55_temperature
+                name: Temp
+              - entity: sensor.plant_sensor_cd55_battery
+                name: Battery
+
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: gauge
+            entity: sensor.plant_sensor_cd55_moisture
+            name: Soil Moisture
+            min: 0
+            max: 100
+            severity:
+              green: 40
+              yellow: 20
+              red: 0
+            needle: true
+          - type: gauge
+            entity: sensor.plant_sensor_cd55_conductivity
+            name: Soil Fertility
+            min: 0
+            max: 2000
+            severity:
+              green: 350
+              yellow: 200
+              red: 0
+            needle: true
+
+      - type: entities
+        title: 💡 Main Lights
+        show_header_toggle: false
+        entities:
+          - entity: light.all_main_lights
+            name: All Main Lights
+          - entity: light.living_room
+            name: Living Room
+          - entity: light.smart_rgbtw_bulb
+            name: Front Window
+          - entity: light.smart_rgbtw_bulb_2
+            name: Farmer Lamp
+          - entity: light.reading_lamp
+            name: Reading Lamp
+
+      - type: entities
+        title: 🍳 Kitchen Lights
+        show_header_toggle: false
+        entities:
+          - entity: light.kitchen_counter
+            name: Counter
+          - entity: light.stove_lights
+            name: Stove
+          - entity: light.kitchen_toe_kick
+            name: Toe Kick
+
+      - type: entities
+        title: 🌈 WLED Lights
+        show_header_toggle: false
+        entities:
+          - entity: light.all_wled
+            name: All WLED
+          - entity: light.bahai_star
+            name: Bahai Star
+          - entity: light.glass_sculpture
+            name: Glass Sculpture
+          - entity: light.tool_rack_in_living_room
+            name: Tool Rack
+          - entity: light.lr_wall_fixture
+            name: LR Wall Fixture
+          - entity: light.eternaglo_plus
+            name: Eternaglo Plus
+          - entity: light.jrs_fixture
+            name: JR's Fixture
+
+      - type: entities
+        title: 🛏️ Bedroom Lights
+        show_header_toggle: false
+        entities:
+          - entity: light.fuzy_s_room
+            name: Fuzy's Room
+          - entity: light.jr_s_room
+            name: JR's Room
+          - entity: light.bedroom_light_string
+            name: Bedroom String
+
+      - type: entities
+        title: ⚙️ System Controls
+        show_header_toggle: false
+        state_color: true
+        entities:
+          - entity: input_boolean.lighting_manual_override
+            name: Manual Override (2hr)
+          - entity: input_boolean.vacation_mode
+            name: Vacation Mode
+          - entity: automation.work_schedule_activate
+            name: Work Mode (8 AM)
+          - entity: automation.sunset_crossfade_start
+            name: Sunset Crossfade
+          - entity: automation.kitchen_motion_on
+            name: Kitchen Motion
+
+      - type: entities
+        title: 🌄 Scripts
+        show_header_toggle: false
+        entities:
+          - entity: script.sunset_crossfade_60min
+            name: Manual Sunset
+          - entity: script.sunrise_transition_30min
+            name: Manual Sunrise
+
+      - type: history-graph
+        title: 📈 Kitchen Lights Energy (24h)
+        hours_to_show: 24
+        entities:
+          - entity: sensor.kitchen_counter_energy
+            name: Counter
+          - entity: sensor.stove_lights_energy
+            name: Stove
+          - entity: sensor.kitchen_toe_kick_energy
+            name: Toe Kick
+
+      - type: entities
+        title: ⚡ Power Usage
+        show_header_toggle: false
+        entities:
+          - entity: sensor.kitchen_counter_power
+            name: Kitchen Counter
+          - entity: sensor.stove_lights_power
+            name: Stove Lights
+          - entity: sensor.kitchen_toe_kick_power
+            name: Toe Kick
+          - type: section
+            label: WLED Current
+          - entity: sensor.glass_sculpture_estimated_current
+            name: Glass Sculpture
+          - entity: sensor.tool_rack_in_living_room_estimated_current
+            name: Tool Rack
+          - entity: sensor.jrs_fixture_estimated_current
+            name: JR's Fixture
+          - entity: sensor.16x32_grid_estimated_current
+            name: 16x32 Grid
+
+      - type: history-graph
+        title: 📊 3D Printer Power (24h)
+        hours_to_show: 24
+        entities:
+          - entity: sensor.3d_printer_current_consumption
+            name: Current
+          - entity: sensor.3d_printer_voltage
+            name: Voltage
+
+      - type: entities
+        title: 🖥️ Computer & Devices
+        show_header_toggle: false
+        entities:
+          - entity: sensor.computer_rack_current_consumption
+            name: Rack Power
+          - entity: sensor.computer_rack_today_s_consumption
+            name: Rack Today
+          - entity: sensor.3d_printer_current_consumption
+            name: 3D Printer Power
+          - entity: sensor.3d_printer_today_s_consumption
+            name: 3D Printer Today
+
+      - type: entities
+        title: 🌡️ Temperature & Humidity
+        show_header_toggle: false
+        entities:
+          - entity: sensor.h5105_4b58_temperature
+            name: Living Room Temp
+          - entity: sensor.h5105_4b58_humidity
+            name: Living Room Humidity
+          - entity: sensor.h5075_f43f_temperature
+            name: Outside Temp
+          - entity: sensor.h5075_f43f_humidity
+            name: Outside Humidity
+          - entity: sensor.h5075_d38d_temperature
+            name: 3D Printer Temp
+          - entity: sensor.h5075_d38d_humidity
+            name: 3D Printer Humidity
+
+      - type: horizontal-stack
+        cards:
+          - type: entity
+            entity: sun.sun
+            name: Sun
+            attribute: elevation
+          - type: entity
+            entity: binary_sensor.presence_filtered
+            name: Presence
+          - type: entity
+            entity: binary_sensor.kitchen_motion_sensor
+            name: Kitchen Motion
+
+      - type: entity-filter
+        entities:
+          - light.bahai_star
+          - light.glass_sculpture
+          - light.tool_rack_in_living_room
+          - light.lr_wall_fixture
+          - light.eternaglo_plus
+          - light.jrs_fixture
+          - light.living_room
+          - light.kitchen_counter
+          - light.stove_lights
+        state_filter:
+          - unavailable
+          - unknown
+        card:
+          type: entities
+          title: ⚠️ Offline Devices
+        show_empty: false
+
+      - type: entities
+        title: 🔋 Battery Levels
+        show_header_toggle: false
+        state_color: true
+        entities:
+          - entity: sensor.plant_sensor_cd55_battery
+            name: Plant Sensor
+          - entity: sensor.h5105_4b58_battery
+            name: Living Room Temp
+          - entity: sensor.h5075_f43f_battery
+            name: Outside Temp
+          - entity: sensor.h5075_d38d_battery
+            name: 3D Printer Chamber
+          - entity: sensor.shelly_blu_door_window_631e_battery
+            name: Window/Door Sensor
+          - entity: sensor.kitchen_motion_sensor_battery
+            name: Kitchen Motion
+          - entity: sensor.chris_switch_battery
+            name: Chris Switch
+
+      - type: entities
+        title: 📶 Signal Strength
+        show_header_toggle: false
+        entities:
+          - entity: sensor.west_window_signal_level
+            name: West Window
+          - entity: sensor.front_porch_signal_level
+            name: Front Porch

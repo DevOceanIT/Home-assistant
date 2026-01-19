@@ -1,10 +1,67 @@
 ###############################################################################
 # Home Assistant Lighting Automations
-# Complete lighting control system with workday schedules and sunset transitions
+# Complete automation system with override detection and verification
 ###############################################################################
 
 # =============================================================================
-# WORKDAY LIGHTING - 8 AM to 5 PM, 3500K for alertness
+# MANUAL OVERRIDE DETECTION
+# =============================================================================
+
+- id: detect_manual_override
+  alias: "🖐️ Detect Manual Light Override"
+  description: "Pause automations for 2 hours when lights manually adjusted"
+  trigger:
+    - platform: state
+      entity_id:
+        - light.living_room
+        - light.smart_rgbtw_bulb
+        - light.smart_rgbtw_bulb_2
+        - light.kitchen_counter
+        - light.stove_lights
+        - light.tool_rack_in_living_room
+        - light.glass_sculpture
+        - light.lr_wall_fixture
+        - light.bahai_star
+  condition:
+    - condition: template
+      value_template: "{{ trigger.to_state.context.user_id != none and trigger.from_state.state != trigger.to_state.state }}"
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
+  action:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.lighting_manual_override
+    - service: persistent_notification.create
+      data:
+        title: "Manual Override Active"
+        message: "Lighting automations paused for 2 hours"
+        notification_id: manual_override_active
+    - delay:
+        hours: 2
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.lighting_manual_override
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: manual_override_active
+  mode: restart
+
+- id: manual_override_button_reset
+  alias: "🔄 Manual Override - Quick Reset Button"
+  description: "Immediately end override mode when toggled off"
+  trigger:
+    - platform: state
+      entity_id: input_boolean.lighting_manual_override
+      to: "off"
+  action:
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: manual_override_active
+  mode: single
+
+# =============================================================================
+# WORKDAY LIGHTING SCHEDULE
 # =============================================================================
 
 - id: work_schedule_activate
@@ -21,8 +78,10 @@
         - wed
         - thu
         - fri
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
   action:
-    # Set main lights to 3500K for productivity
     - service: light.turn_on
       target:
         entity_id:
@@ -33,8 +92,6 @@
         color_temp_kelvin: 3500
         brightness_pct: 100
         transition: 5
-
-    # Kitchen lights to 3500K
     - service: light.turn_on
       target:
         entity_id:
@@ -44,8 +101,6 @@
         color_temp_kelvin: 3500
         brightness_pct: 100
         transition: 5
-
-    # WLED devices - warm white equivalent to 3500K
     - service: light.turn_on
       target:
         entity_id:
@@ -54,11 +109,9 @@
           - light.lr_wall_fixture
           - light.bahai_star
       data:
-        rgb_color: [255, 227, 188]  # 3500K equivalent
+        rgb_color: [255, 227, 188]
         brightness_pct: 100
         transition: 5
-
-    # Notification
     - service: persistent_notification.create
       data:
         title: "Work Mode Active"
@@ -80,8 +133,10 @@
         - wed
         - thu
         - fri
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
   action:
-    # Return to neutral 4000K
     - service: light.turn_on
       target:
         entity_id:
@@ -92,7 +147,6 @@
         color_temp_kelvin: 4000
         brightness_pct: 80
         transition: 10
-
     - service: light.turn_on
       target:
         entity_id:
@@ -102,8 +156,6 @@
         color_temp_kelvin: 4000
         brightness_pct: 80
         transition: 10
-
-    # WLED to 4000K equivalent
     - service: light.turn_on
       target:
         entity_id:
@@ -112,18 +164,16 @@
           - light.lr_wall_fixture
           - light.bahai_star
       data:
-        rgb_color: [255, 240, 214]  # 4000K equivalent
+        rgb_color: [255, 240, 214]
         brightness_pct: 75
         transition: 10
-
-    # Clear notification
     - service: persistent_notification.dismiss
       data:
         notification_id: work_mode_on
   mode: single
 
 # =============================================================================
-# PRESENCE-BASED BRIGHTNESS ADJUSTMENTS
+# PRESENCE-BASED LIGHTING
 # =============================================================================
 
 - id: presence_brightness_boost
@@ -137,6 +187,9 @@
     - condition: sun
       after: sunset
       before: sunrise
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
   action:
     - service: light.turn_on
       target:
@@ -155,6 +208,10 @@
       to: "off"
       for:
         minutes: 15
+  condition:
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
   action:
     - service: light.turn_on
       target:
@@ -165,7 +222,7 @@
   mode: single
 
 # =============================================================================
-# SUNSET CROSSFADE - 60 minute imperceptible transition at 4° sun elevation
+# SUNSET/SUNRISE TRANSITIONS
 # =============================================================================
 
 - id: sunset_crossfade_start
@@ -177,9 +234,11 @@
       attribute: elevation
       below: 4
   condition:
-    # Only trigger during evening (not morning)
     - condition: sun
       before: sunrise
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
   action:
     - service: script.sunset_crossfade_60min
   mode: single
@@ -191,8 +250,11 @@
     - platform: sun
       event: sunset
       offset: "+01:00:00"
+  condition:
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
   action:
-    # Main lights to warm 2200K
     - service: light.turn_on
       target:
         entity_id:
@@ -203,8 +265,6 @@
         color_temp_kelvin: 2200
         brightness_pct: 45
         transition: 10
-
-    # Kitchen to warm
     - service: light.turn_on
       target:
         entity_id:
@@ -214,8 +274,6 @@
         color_temp_kelvin: 2200
         brightness_pct: 40
         transition: 10
-
-    # WLED warm glow
     - service: light.turn_on
       target:
         entity_id:
@@ -224,14 +282,10 @@
           - light.lr_wall_fixture
           - light.bahai_star
       data:
-        rgb_color: [255, 147, 41]  # 2200K warm glow
+        rgb_color: [255, 147, 41]
         brightness_pct: 40
         transition: 10
   mode: single
-
-# =============================================================================
-# SUNRISE GRADUAL BRIGHTENING
-# =============================================================================
 
 - id: sunrise_morning_transition
   alias: "☀️ Sunrise - Morning Gradual Brightening"
@@ -240,12 +294,16 @@
     - platform: sun
       event: sunrise
       offset: "-00:30:00"
+  condition:
+    - condition: state
+      entity_id: input_boolean.lighting_manual_override
+      state: "off"
   action:
     - service: script.sunrise_transition_30min
   mode: single
 
 # =============================================================================
-# MOTION-BASED KITCHEN LIGHTING
+# KITCHEN MOTION LIGHTING
 # =============================================================================
 
 - id: kitchen_motion_on
@@ -290,7 +348,7 @@
   mode: single
 
 # =============================================================================
-# WLED SCENE COORDINATION
+# WLED COORDINATION
 # =============================================================================
 
 - id: wled_sync_with_main_lights
@@ -309,4 +367,198 @@
       data:
         brightness_pct: "{{ state_attr('light.living_room', 'brightness') | int * 100 / 255 | int }}"
         transition: 2
+  mode: single
+
+# =============================================================================
+# AUTOMATION VERIFICATION SYSTEM
+# =============================================================================
+
+- id: verify_workday_activation
+  alias: "✅ Verify Work Mode Activation"
+  description: "Check that work lighting activated correctly"
+  trigger:
+    - platform: state
+      entity_id: light.living_room
+      for:
+        seconds: 10
+  condition:
+    - condition: time
+      after: "08:00:00"
+      before: "08:05:00"
+    - condition: time
+      weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+  action:
+    - choose:
+        - conditions:
+            - condition: or
+              conditions:
+                - condition: template
+                  value_template: "{{ state_attr('light.living_room', 'color_temp_kelvin') | int != 3500 }}"
+                - condition: template
+                  value_template: "{{ state_attr('light.living_room', 'brightness') | int < 250 }}"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id:
+                  - light.living_room
+                  - light.smart_rgbtw_bulb
+                  - light.smart_rgbtw_bulb_2
+              data:
+                color_temp_kelvin: 3500
+                brightness_pct: 100
+                transition: 2
+            - service: logbook.log
+              data:
+                name: "Work Mode Verification"
+                message: "Retried work mode activation - lights were not at correct settings"
+            - delay:
+                seconds: 15
+            - condition: template
+              value_template: "{{ state_attr('light.living_room', 'color_temp_kelvin') | int != 3500 }}"
+            - service: persistent_notification.create
+              data:
+                title: "⚠️ Work Mode Failed"
+                message: "Work lighting failed to activate correctly. Check lights manually."
+                notification_id: work_mode_failed
+  mode: single
+
+- id: verify_lights_responsive
+  alias: "🔍 Verify Lights Are Responsive"
+  description: "Periodic check that lights respond to commands"
+  trigger:
+    - platform: time_pattern
+      hours: "/3"
+  action:
+    - variables:
+        living_room_state: "{{ states('light.living_room') }}"
+    - service: light.turn_on
+      target:
+        entity_id: light.living_room
+      data:
+        brightness_step_pct: 1
+        transition: 0
+    - delay:
+        seconds: 5
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ states('light.living_room') == 'unavailable' }}"
+          sequence:
+            - service: persistent_notification.create
+              data:
+                title: "⚠️ Light Unresponsive"
+                message: "Living room light is not responding. Check connection."
+                notification_id: light_unresponsive
+            - service: logbook.log
+              data:
+                name: "Light Health Check"
+                message: "Living room light failed health check - unavailable"
+  mode: single
+
+- id: sunset_crossfade_verification
+  alias: "✅ Verify Sunset Crossfade Started"
+  description: "Confirm sunset script is running"
+  trigger:
+    - platform: state
+      entity_id: script.sunset_crossfade_60min
+      to: "on"
+  action:
+    - delay:
+        minutes: 2
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ state_attr('light.living_room', 'brightness') | int > 240 }}"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "Sunset Crossfade"
+                message: "Sunset crossfade may not be working - brightness still high"
+  mode: single
+
+- id: kitchen_motion_failure_detection
+  alias: "⚠️ Kitchen Motion - Failure Detection"
+  description: "Alert if kitchen motion sensor stops working"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.kitchen_motion_sensor
+      for:
+        hours: 24
+  action:
+    - service: persistent_notification.create
+      data:
+        title: "⚠️ Kitchen Motion Sensor Issue"
+        message: "Kitchen motion sensor hasn't detected changes in 24 hours. Check battery/connection."
+        notification_id: kitchen_sensor_stuck
+    - service: logbook.log
+      data:
+        name: "Sensor Health Check"
+        message: "Kitchen motion sensor may be stuck or offline"
+  mode: single
+
+- id: wled_connection_check
+  alias: "🌈 WLED Connection Health Check"
+  description: "Verify WLED devices are connected"
+  trigger:
+    - platform: time_pattern
+      hours: "/6"
+  action:
+    - choose:
+        - conditions:
+            - condition: state
+              entity_id: light.bahai_star
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "Bahai Star WLED is unavailable"
+        - conditions:
+            - condition: state
+              entity_id: light.glass_sculpture
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "Glass Sculpture WLED is unavailable"
+        - conditions:
+            - condition: state
+              entity_id: light.tool_rack_in_living_room
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "Tool Rack WLED is unavailable"
+        - conditions:
+            - condition: state
+              entity_id: light.lr_wall_fixture
+              state: "unavailable"
+          sequence:
+            - service: logbook.log
+              data:
+                name: "WLED Health Check"
+                message: "LR Wall Fixture WLED is unavailable"
+  mode: single
+
+- id: presence_sensor_health_check
+  alias: "👁️ Presence Sensor Health Check"
+  description: "Verify presence sensor is functioning"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.presence_filtered
+      for:
+        hours: 12
+  action:
+    - service: persistent_notification.create
+      data:
+        title: "⚠️ Presence Sensor Alert"
+        message: "Presence sensor state hasn't changed in 12 hours. Verify it's working."
+        notification_id: presence_sensor_check
   mode: single

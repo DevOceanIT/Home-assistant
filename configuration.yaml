@@ -1,26 +1,17 @@
-###############################################################################
-# Home Assistant Configuration - Lighting System
-# This is the section you need in your main configuration.yaml
-###############################################################################
-
-# Include automation files
-automation: !include automations.yaml
-
-# Include script files
-script: !include scripts.yaml
-
-# Include scene files
-scene: !include scenes.yaml
-
-# Include input helpers
 input_select: !include input_select.yaml
 input_text: !include input_text.yaml
 input_boolean: !include input_boolean.yaml
-
-# Include templates
 template: !include templates.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+automation: !include automations.yaml
 
-# Light groups
+recorder:
+  purge_keep_days: 0
+  commit_interval: 1
+
+history:
+
 light:
   - platform: group
     name: All Main Lights
@@ -32,7 +23,6 @@ light:
       - light.smart_rgbtw_bulb_2
       - light.kitchen_counter
       - light.stove_lights
-
   - platform: group
     name: All WLED
     entities:
@@ -44,25 +34,9 @@ light:
       - light.jrs_fixture
       - light.16x32_grid
 
-  - platform: group
-    name: Kitchen Lights
-    entities:
-      - light.kitchen_counter
-      - light.stove_lights
-      - light.kitchen_toe_kick
-
-  - platform: group
-    name: Living Room Ambient
-    entities:
-      - light.tool_rack_in_living_room
-      - light.glass_sculpture
-      - light.lr_wall_fixture
-      - light.bahai_star
-
-# Binary sensor for workday detection (if not already configured)
 binary_sensor:
   - platform: workday
     name: Workday Sensor
-    country: US  # Change to your country code
+    country: US
     workdays: [mon, tue, wed, thu, fri]
     excludes: [sat, sun, holiday]
