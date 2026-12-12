@@ -139,6 +139,7 @@ footer{padding:18px max(14px,env(safe-area-inset-left)) 28px;border-top:1px soli
 
   <section id="eta"><div class="wrap">
     <h2>Bridge ETAs for the lead</h2>
+    <div id="tfr" class="card" style="margin:0 0 10px;padding:10px 12px;font-size:15px"></div>
     <div id="leadState" class="note"></div>
     <div id="bridges"></div>
     <p class="note"><span class="tag est">Planning window</span> Organizer-based estimate, not a schedule. <span class="tag ais">AIS</span> Projected from the lead's last valid moving ping along the official route. <span class="tag vis">Visual</span> Projected from your recorded sighting using historical pace. <span class="tag road">Road closed</span> Organizer's approximate bridge closure to vehicle traffic. This is not the lead's passing time.</p>
@@ -196,7 +197,7 @@ footer{padding:18px max(14px,env(safe-area-inset-left)) 28px;border-top:1px soli
       <li>Only dynamic position reports move a marker or count as a ping, each using its own AIS time and message SOG/COG. Static messages update names only. Snapshot replays, synthesized frames and anything over 2 min old are drawn as cached and never treated as a new ping.</li>
       <li>Lead ETAs update only from fresh pings that are within 300 m of the route, moving at 0.5 kn or more, advancing (not reversing) and sent after 5:30 PM. A lead fix older than 5 min is treated as unreliable, and the planning window is shown instead.</li>
       <li>Anonymous AIS access allows 2 connections per IP. Keep this page open in only one tab.</li>
-      <li>WSVN reports that spectator drones are restricted near the parade route because BSO and USCG helicopters will be flying.</li>
+      <li><b>Airspace:</b> FAA TFR <a href="https://tfr.faa.gov/tfr3/?page=detail_6_2800">FDC 6/2800</a> (VIP, 14 CFR 91.141, national defense airspace) bans all aircraft including UAS within 30 NM of West Palm Beach from <b>8:30 PM tonight until 5:30 PM Sun</b>. Commercial Blvd bridge is 29.5 NM from its center, so it is <b>inside</b>. The edge crosses the route about 0.9 km south of the bridge, and Oakland Park is outside. The G20 Miami TFRs active tonight end 22 NM or more south of here. The 32 NM Doral rings that would cover this spot start Sunday at 4:45 PM. NOTAMs change: check tfr.faa.gov before any flight.</li>
     </ul>
   </div></section>
 </main>
@@ -327,6 +328,9 @@ function drawBridges(){
   L.circleMarker([e[1],e[0]],{radius:5,color:'#93a3c2',fillColor:'#93a3c2',fillOpacity:1}).bindTooltip('Finish · Lake Santa Barbara',{direction:'right',className:'bl'}).addTo(bridgeLayer);
 }
 drawBridges();
+const TFR_ON=D(20,30), TFR_OFF=Date.UTC(2026,11,13,22,30);
+L.circle([26.679722,-80.0575],{radius:55560,color:'#ff4d5e',weight:2,dashArray:'6 6',fill:false,interactive:false}).addTo(map);
+L.circle([26.197222,-80.170833],{radius:3704,color:'#3ddc97',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).bindTooltip('FXE exclusion (2 NM)',{className:'bl'}).addTo(map);
 const vLayer=L.layerGroup().addTo(map);
 const fitRoute=()=>map.fitBounds(routeLine.getBounds(),{padding:[20,20]});
 fitRoute();
@@ -437,6 +441,9 @@ function render(){
   else if(a&&reliable){ big='~'+t1(com.eta); sub=`<span class="tag ${a.kind==='ais'?'ais':'vis'}">${a.kind==='ais'?'AIS projection':'From visual sighting'}</span> ${esc(inMin(com.eta-now))}`+(a.kind==='ais'?`<br>${esc(((BR[3].s-a.s)/1609.34).toFixed(1))} mi down-route · fix ${esc(ago(now-a.t))} ago`:`<br>sighting at ${esc(t1(a.t))}`); }
   else { big=win(BR[3].win); sub='<span class="tag est">Planning window · estimate</span><br>'+(a?'<span class="tag stale">Lead fix stale</span> last fix '+esc(ago(now-a.t))+' ago':'No reliable lead fix yet'); }
   $('hBig').textContent=big; $('hSub').innerHTML=sub;
+  // TFR status
+  const on=now>=TFR_ON&&now<TFR_OFF;
+  $('tfr').innerHTML=(on?'<span class="tag stale">TFR ACTIVE</span> ':now<TFR_ON?'<span class="tag est">TFR '+esc(inMin(TFR_ON-now))+'</span> ':'<span class="tag">TFR ended</span> ')+'<b>FDC 6/2800</b>: no UAS within 30 NM of West Palm Beach (dashed red ring), 8:30 PM Sat to 5:30 PM Sun. <b>Commercial Blvd is inside.</b> <a href="https://tfr.faa.gov/tfr3/?page=detail_6_2800">FAA</a>';
   // bridges
   $('bridges').innerHTML=rows.map(r=>{
     const b=r.b; let eta;
