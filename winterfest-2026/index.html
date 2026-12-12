@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d1a">
+<title>Winterfest 2026 lead tracker · Commercial Blvd</title>
+<meta name="description" content="Mobile dashboard for the Seminole Hard Rock Winterfest Boat Parade, Dec 12 2026: live AIS, official route, bridge ETAs for the lead boat, road closures and marine cameras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{color-scheme:dark;--bg:#070d1a;--panel:#0e1729;--line:#1f2c47;--ink:#eef2fb;--mute:#93a3c2;--gold:#ffc531;--red:#ff4d5e;--blue:#6fb7ff;--green:#3ddc97;--pink:#ff7ab6;--road:#ff9f43}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:var(--blue)}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
+h2{font-size:26px;line-height:1.1;margin:0 0 10px}
+h3{font-size:19px;margin:0 0 4px}
+small,.mute{color:var(--mute)}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#16223b;padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--gold);color:#1a1200;border-color:var(--gold);font-weight:600}
+button.ghost{background:transparent}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0a1222;padding:8px 10px}
+header{position:sticky;top:0;z-index:2000;background:rgba(7,13,26,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:16px;margin:0;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:#0b1426;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.ok .dot{background:var(--green)}.warn .dot{background:var(--gold)}.bad .dot{background:var(--red)}
+.hero{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:4px}
+.hero .big{font:700 clamp(34px,10vw,52px)/1.02 "Barlow Condensed",sans-serif;color:var(--pink)}
+.hero .lbl{font-size:14px;color:var(--mute);line-height:1.3}
+.hero .lbl b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;background:#2a2140;color:#d9c6ff;vertical-align:middle}
+.tag.est{background:#3a2f0b;color:var(--gold)}.tag.ais{background:#0d3326;color:var(--green)}.tag.vis{background:#3b1530;color:var(--pink)}.tag.road{background:#3d2410;color:var(--road)}.tag.stale{background:#3a1218;color:#ff9aa5}
+main{display:grid;gap:0}
+#mapwrap{position:relative;isolation:isolate}
+#map{height:52vh;min-height:300px;background:#0b1120}
+.mapbar{position:absolute;z-index:500;left:10px;right:56px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(10,18,34,.92)}
+.seg button{border:0;border-radius:0;background:transparent;min-height:40px;font-size:15px;padding:6px 12px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1200;font-weight:600}
+.legend{position:absolute;z-index:500;left:10px;bottom:50px;font-size:12px;background:rgba(10,18,34,.88);border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:flex;gap:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+section{padding:18px max(14px,env(safe-area-inset-left));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.br{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.br:last-child{border-bottom:0}
+.br .nm{font:600 20px/1.1 "Barlow Condensed",sans-serif}
+.br.me .nm{color:var(--pink)}
+.br .k{font-size:12px;color:var(--mute);display:block}
+.br .v{font:600 19px/1.15 "Barlow Condensed",sans-serif}
+.br .v.eta{color:var(--green)}
+.br .v.road{color:var(--road)}
+.br.passed{opacity:.6}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ent:last-child{border-bottom:0}
+.ent b{font-size:17px}
+.ent .st{font-size:13px;text-align:right}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--line)}
+ul.plain li:last-child{border-bottom:0}
+.cam{background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.cam .ratio{position:relative;aspect-ratio:16/9;background:#05080f center/cover no-repeat}
+.cam iframe,.cam .ratio button{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cam .ratio button{background:rgba(0,0,0,.35);font:600 18px Barlow,sans-serif;border-radius:0}
+.cam .cap{padding:10px 12px;background:var(--panel);font-size:14px}
+.cam .cap b{font-size:16px}
+#fab{position:fixed;z-index:2100;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:17px;min-height:52px;padding:10px 18px;border-radius:99px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(440px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg.err{color:#ff9aa5}.msg.okm{color:var(--green)}.msg.wrn{color:var(--gold)}
+.leaflet-container{font:14px/1.4 Barlow,sans-serif;background:#0b1120}
+.darktiles{filter:invert(1) hue-rotate(200deg) brightness(.82) contrast(1.15) saturate(.55)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#101a2e;color:var(--ink);border:1px solid var(--line)}
+.leaflet-popup-content{margin:10px 12px;min-width:200px}
+.leaflet-popup-content b{font-size:16px}
+.leaflet-popup-content button{min-height:40px;margin-top:8px;width:100%}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mute);width:32px;height:32px;font-size:22px}
+.leaflet-tooltip.bl{background:rgba(7,13,26,.9);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 13px "Barlow Condensed",sans-serif;padding:1px 6px}
+.leaflet-tooltip.bl.me{color:var(--pink);border-color:var(--pink)}
+.leaflet-tooltip.bl:before{display:none}
+.leaflet-control-attribution{font-size:11px;background:rgba(7,13,26,.8)!important;color:var(--mute)}
+.leaflet-control-attribution a{color:var(--blue)}
+.leaflet-bar a{background:#101a2e;color:var(--ink);border-color:var(--line)}
+footer{padding:18px max(14px,env(safe-area-inset-left)) 28px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(min-width:960px){
+  main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  #mapwrap{grid-row:1/span 20;position:sticky;top:var(--hh,120px);height:calc(100vh - var(--hh,120px))}
+  #map{height:100%}
+  section{border-left:1px solid var(--line)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="top">
+    <h1>Winterfest Boat Parade · Sat Dec 12, 2026</h1>
+    <div class="chips">
+      <span class="chip" id="cConn"><span class="dot"></span><span>AIS connecting…</span></span>
+      <span class="chip" id="cLast"><span class="dot"></span><span>no AIS yet</span></span>
+      <span class="chip" id="cNow"><span>EST</span></span>
+    </div>
+  </div>
+  <div class="hero">
+    <div>
+      <div class="lbl">Lead at <b>Commercial Blvd</b></div>
+      <div class="big num" id="hBig">8:00–8:20 PM</div>
+    </div>
+    <div class="lbl" id="hSub"><span class="tag est">Planning window · estimate</span><br>No reliable lead fix yet</div>
+  </div>
+</header>
+
+<main>
+  <div id="mapwrap">
+    <div id="map" role="region" aria-label="Map of the parade route with live AIS vessels"></div>
+    <div class="mapbar">
+      <div class="seg" role="group" aria-label="Vessel filter">
+        <button id="fNamed" aria-pressed="false">Named</button>
+        <button id="fAll" aria-pressed="true">All traffic</button>
+      </div>
+      <button id="bFit" class="ghost" style="background:rgba(10,18,34,.92);min-height:40px">Route</button><button id="bMe" class="ghost" style="background:rgba(10,18,34,.92);min-height:40px">Commercial</button>
+    </div>
+    <div class="legend" aria-hidden="true"><span><i style="background:var(--red)"></i>Lead</span><span><i style="background:var(--gold)"></i>Named</span><span><i style="background:var(--blue)"></i>Other</span><span><i style="border:2px solid var(--blue)"></i>Cached / stale</span></div>
+  </div>
+
+  <section id="eta"><div class="wrap">
+    <h2>Bridge ETAs for the lead</h2>
+    <div id="tfr" class="card" style="margin:0 0 10px;padding:10px 12px;font-size:15px"></div>
+    <div id="leadState" class="note"></div>
+    <div id="bridges"></div>
+    <p class="note"><span class="tag est">Planning window</span> Organizer-based estimate, not a schedule. <span class="tag ais">AIS</span> Projected from the lead's last valid moving ping along the official route. <span class="tag vis">Visual</span> Projected from your recorded sighting using historical pace. <span class="tag road">Road closed</span> Organizer's approximate bridge closure to vehicle traffic. This is not the lead's passing time.</p>
+    <p class="note">Historical pace comes from the 2023 Captain's Manual (p. 17): Riverside Hotel to Las Olas 38.3 min, Sunrise 56 min, Oakland Park 83.3 min, Commercial 103.4 min. That is about 47 min Sunrise→Commercial and 20 min Oakland Park→Commercial. <a href="https://winterfestparade.com/wp-content/uploads/2023/12/Captains-Manual-2023.pdf#page=17">Manual</a></p>
+  </div></section>
+
+  <section id="lead"><div class="wrap">
+    <h2>Lead boat: LAST MANGO</h2>
+    <p style="margin:0 0 8px">Jimmy Buffett's 42-ft Freeman, with Rudolph on the bow, green outriggers and Santa climbing the tower. Savannah Buffett aboard, per <a href="https://wsvn.com/entertainment/seminole-hard-rock-winterfest-parade/">WSVN, Dec 11</a>.</p>
+    <div class="card">
+      <form id="leadForm" class="row" autocomplete="off">
+        <div style="flex:1 1 180px"><label for="leadIn">Verified lead MMSI</label><input id="leadIn" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="9 digits" style="width:100%"></div>
+        <div class="row" style="align-self:flex-end"><button class="pri" type="submit">Use</button><button type="button" id="leadClr">Clear</button></div>
+      </form>
+      <div id="leadMsg" class="msg"></div>
+      <p class="note" style="margin-top:4px">The lead's MMSI is <b>unverified</b>. Local AIS name matches, for reference only:<br>
+      • 338142839 "LAST MANGO" (18 m): local namesake, an older trawler. <b>Excluded</b> from the lead estimate.<br>
+      • 338525866 "LAST MANGO II" (13 m, last heard Sep 23): <b>not assumed</b> to be the parade boat.<br>
+      Enter an MMSI only after you confirm it, for example from the boat's AIS display, the captain or Winterfest.</p>
+    </div>
+  </div></section>
+
+  <section id="entries"><div class="wrap">
+    <h2>Published entries</h2>
+    <div id="entList"></div>
+    <p class="note">Official People's Choice roster: <a href="https://winterfestparade.com/peoples-choice-award">winterfestparade.com/peoples-choice-award</a>. Voting opens 6:00 PM tonight; the roster was not posted when this page was built.</p>
+  </div></section>
+
+  <section id="closures"><div class="wrap">
+    <h2>Road closures and staging bridges</h2>
+    <p class="note" style="margin-top:0">Bridge closing times for vehicle traffic (approximate), from the organizer's <a href="https://winterfestparade.com/when-are-the-bridges-up">When are the bridges up?</a> page. A road closure is not the time the lead passes.</p>
+    <h3 style="margin-top:12px">Staging bridges, New River (upstream of the 6:00 PM start at Stranahan House)</h3>
+    <ul class="plain" id="staging"></ul>
+    <h3 style="margin-top:14px">Waterway closures</h3>
+    <ul class="plain">
+      <li><b>2:30 PM</b> New River, from the fork near Little Florida (west of Cooley's Landing) east to Marker 9</li>
+      <li><b>4:50 PM</b> ICW, Port Everglades to south of Oakland Park Bridge</li>
+      <li><b>5:50 PM</b> ICW, north of Oakland Park Bridge to Lake Santa Barbara</li>
+    </ul>
+    <p class="note">*Per Winterfest, the USCG permit notes the FEC train bridge opens to parade traffic at 6:30 PM, and Brightline/FEC are working toward an earlier opening for staging.</p>
+  </div></section>
+
+  <section id="cams"><div class="wrap">
+    <h2>Marine cameras</h2>
+    <p class="note" style="margin-top:0">Checked at 3:40 PM EST. The panorama showed a same-day timestamp. All three feeds look at the waterway; none is a road approach camera. Feeds load when you tap them to save data.</p>
+    <div class="grid2" id="camGrid"></div>
+    <p class="note">More: <a href="https://www.miasf.org/live/">MIASF live page</a> · Official livestream and TV: <a href="https://winterfestparade.com/ways-to-watch">winterfestparade.com/ways-to-watch</a>. At 3:40 PM it said the social livestream links were still to come. · Santa GPS app: <a href="https://winterfestparade.com/santa">winterfestparade.com/santa</a></p>
+  </div></section>
+
+  <section id="about"><div class="wrap">
+    <h2>Coverage and limits</h2>
+    <ul class="plain" style="font-size:15px">
+      <li>AIS comes from volunteer receivers plus the AISHub and aisstream.io feeds. Most reports today came from one receiver near the 17th St–Las Olas stretch. North of Oakland Park, reports are sparser.</li>
+      <li>Many small boats carry no AIS. Class B units report every 30 s to 3 min, so expect gaps.</li>
+      <li>Only dynamic position reports move a marker or count as a ping, each using its own AIS time and message SOG/COG. Static messages update names only. Snapshot replays, synthesized frames and anything over 2 min old are drawn as cached and never treated as a new ping.</li>
+      <li>Lead ETAs update only from fresh pings that are within 300 m of the route, moving at 0.5 kn or more, advancing (not reversing) and sent after 5:30 PM. A lead fix older than 5 min is treated as unreliable, and the planning window is shown instead.</li>
+      <li>Anonymous AIS access allows 2 connections per IP. Keep this page open in only one tab.</li>
+      <li><b>Airspace:</b> FAA TFR <a href="https://tfr.faa.gov/tfr3/?page=detail_6_2800">FDC 6/2800</a> (VIP, 14 CFR 91.141, national defense airspace) bans all aircraft including UAS within 30 NM of West Palm Beach from <b>8:30 PM tonight until 5:30 PM Sun</b>. Commercial Blvd bridge is 29.5 NM from its center, so it is <b>inside</b>. The edge crosses the route about 0.9 km south of the bridge, and Oakland Park is outside. The G20 Miami TFRs active tonight end 22 NM or more south of here. The 32 NM Doral rings that would cover this spot start Sunday at 4:45 PM. NOTAMs change: check tfr.faa.gov before any flight.</li>
+    </ul>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  AIS: <a href="https://openwaters.io/ais/">Open Waters AIS</a> (volunteer receivers, CC0), <a href="https://www.aishub.net/">AISHub</a>, <a href="https://aisstream.io/">aisstream.io</a>. Route: official Winterfest Google My Maps route (<span id="routeSrc">snapshot from 3:39 PM</span>). Bridge positions are where the route crosses the bridges in Overture Maps / OpenStreetMap data. Base map: OpenStreetMap public tiles, darkened in the browser, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Schedules: <a href="https://winterfestparade.com/when-are-the-bridges-up">Winterfest</a>. All times EST. This is an unofficial dashboard and should not be used for navigation.
+</div></footer>
+
+<button id="fab" class="pri">Lead passed…</button>
+
+<dialog id="dlg">
+  <form id="visForm" method="dialog">
+    <h2 style="margin-bottom:4px">Record lead passage</h2>
+    <p class="note" style="margin-top:0">Record a sighting you confirmed with your own eyes or on a camera. Downstream ETAs are recalculated from it.</p>
+    <label for="visBr">Bridge</label>
+    <select id="visBr" style="width:100%"></select>
+    <label for="visT">Time passed (EST, editable)</label>
+    <input id="visT" type="time" step="1" style="width:100%">
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button type="button" id="visCancel" class="ghost">Cancel</button>
+      <button type="submit" class="pri" id="visSave">Record</button>
+    </div>
+    <div id="visMsg" class="msg"></div>
+    <h3 style="margin-top:12px">Recorded sightings</h3>
+    <ul class="plain" id="visList"></ul>
+  </form>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+{
+/* ---------- constants ---------- */
+const AIS_URL='https://ais.openwaters.io/v1/stream?bbox=26.10,-80.17,26.25,-80.07&snapshot=1';
+const KML_URL='https://www.google.com/maps/d/kml?mid=1NdfR5IVwIvqPMK8TfjGhsMGhPCV88iu4&forcekml=1';
+const TZ='America/New_York';
+const D=(h,m)=>Date.UTC(2026,11,12,h+5,m); // Dec 12 2026, EST = UTC-5
+const EXCLUDE='338142839';
+const UNASSUMED='338525866';
+const PARADE_GATE=D(17,30);
+const FRESH_MS=5*60e3, CACHED_MS=120e3, STALE_MS=3*60e3, OLD_MS=10*60e3;
+const POS=new Set(['PositionReport','StandardClassBPositionReport','ExtendedClassBPositionReport','LongRangeAisBroadcastMessage']);
+const ROUTE0='-80.137496,26.1179897 -80.1361656,26.117797 -80.1352215,26.1174117 -80.1346636,26.1172575 -80.1340199,26.1176043 -80.1333761,26.1173731 -80.1328611,26.117219 -80.1321316,26.1172961 -80.131402,26.117219 -80.1310158,26.1171805 -80.130372,26.1168337 -80.1296854,26.116063 -80.1292992,26.1159089 -80.1284409,26.116641 -80.1255655,26.1152923 -80.1238918,26.1147143 -80.1201582,26.1139821 -80.1181412,26.1129802 -80.115695,26.1115159 -80.1148367,26.1112462 -80.1135063,26.111092 -80.1115322,26.1109764 -80.110116,26.1110535 -80.109601,26.1123251 -80.1086998,26.1146758 -80.1086998,26.1158318 -80.1092148,26.1172575 -80.1096439,26.1185677 -80.1097298,26.1197237 -80.1092577,26.1204172 -80.1077557,26.1234227 -80.1073265,26.125619 -80.1073694,26.1266979 -80.1085711,26.1274299 -80.1099873,26.1287785 -80.1098156,26.1299344 -80.1098156,26.1318608 -80.1094723,26.1331322 -80.1083994,26.1362145 -80.1083994,26.1381408 -80.1083565,26.1389499 -80.1078415,26.1407991 -80.1069403,26.1440738 -80.107584,26.1477335 -80.1083994,26.1498138 -80.1063395,26.1527415 -80.1056099,26.1544364 -80.1051807,26.1576336 -80.1040649,26.1675329 -80.1034212,26.1796651 -80.1028633,26.1901401 -80.1023912,26.1968406 -80.1015329,26.1998056 -80.1004171,26.2037331 -80.0992584,26.2082381 -80.0967264,26.2183641 -80.0955677,26.2234075';
+const BR=[
+ {id:'lasolas',name:'Las Olas Blvd',lat:26.119885,lon:-80.10962,win:[D(18,30),D(18,50)],road:[D(18,30),D(20,30)],man:38.3},
+ {id:'sunrise',name:'Sunrise Blvd',lat:26.138033,lon:-80.108399,win:[D(19,0),D(19,20)],road:[D(19,0),D(21,0)],man:56},
+ {id:'oakland',name:'Oakland Park Blvd',lat:26.167491,lon:-80.10407,win:[D(19,30),D(19,50)],road:[D(19,30),D(21,30)],man:83.3},
+ {id:'commercial',name:'Commercial Blvd',lat:26.189877,lon:-80.102878,win:[D(20,0),D(20,20)],road:[D(20,0),D(23,0)],man:103.4,me:true}];
+const STAGING=[
+ ['SW 7th Ave bridge','On demand','On demand'],
+ ['FEC Railroad bridge','5:30 PM*','7:20 PM*'],
+ ['Andrews Ave bridge','5:30 PM','8:00 PM'],
+ ['SE 3rd Ave bridge','5:30 PM','8:00 PM']];
+const ENTRIES=[
+ {name:'LAST MANGO',role:'Lead',note:'Jimmy Buffett’s 42-ft Freeman · MMSI unverified',lead:true},
+ {name:'LOCASH Grand Marshal showboat',role:'Grand Marshal',note:'MMSI not published'},
+ {name:'JUNGLE QUEEN IV',mmsi:'367752540',role:'Santa'},
+ {name:'CARRIE-B',mmsi:'368021250'},
+ {name:'TROCA ONE',mmsi:'367738470'}];
+const CAMS=[
+ {t:'FEC railroad bridge · New River',by:'MIASF',yt:'G9T99T97gJ8',src:'https://www.youtube.com/embed/G9T99T97gJ8?autoplay=1&mute=1&playsinline=1',
+  links:[['YouTube','https://www.youtube.com/watch?v=G9T99T97gJ8'],['Provider fallback: MIASF live','https://www.miasf.org/live/']],
+  note:'YouTube titles this "New River Live Feed". The view shows the FEC bascule bridge, which is upstream staging, not on the ICW route.'},
+ {t:'New River live feed',by:'MIASF',yt:'4YFHDjig1hc',src:'https://www.youtube.com/embed/4YFHDjig1hc?autoplay=1&mute=1&playsinline=1',
+  links:[['YouTube','https://www.youtube.com/watch?v=4YFHDjig1hc'],['MIASF live page','https://www.miasf.org/live/']],
+  note:'This is the feed MIASF embeds on its page. Its preview was black at 3:40 PM, so it may be offline. Use the MIASF page if it does not play.'},
+ {t:'Axis panorama · Fort Lauderdale',by:'CamStreamer / Axis Experience Center',yt:'_tam0-UVAcY',src:'https://camstreamer.com/embed/W5XZtSmwElclrYm0ZHDzzZyWNZ2TB5bULzx33l2D?rel=0',
+  links:[['CamStreamer','https://camstreamer.com/embed/W5XZtSmwElclrYm0ZHDzzZyWNZ2TB5bULzx33l2D?rel=0']],
+  note:'Wide view east over the New River toward the beach. It was live with a timestamp at 3:40 PM. Too far for close detail.'}];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fT=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+const fS=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',second:'2-digit'});
+const t1=ms=>fT.format(ms), ts=ms=>fS.format(ms);
+const win=([a,b])=>t1(a).replace(/ [AP]M$/,'')+'–'+t1(b);
+const ago=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+' s':s<3600?Math.floor(s/60)+' min '+(s%60)+' s':Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'};
+const inMin=ms=>{const m=Math.round(ms/60000);return m<=0?'now':m<60?'in '+m+' min':'in '+Math.floor(m/60)+' h '+(m%60)+' min'};
+const store={get(k,d){try{const v=localStorage.getItem('wf26.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('wf26.'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- route geometry & chainage ---------- */
+const KX=Math.cos(26.15*Math.PI/180)*111195, KY=111195;
+let route=[], cum=[];
+function setRoute(pts){
+  route=pts; cum=[0];
+  for(let i=1;i<pts.length;i++){const dx=(pts[i][0]-pts[i-1][0])*KX, dy=(pts[i][1]-pts[i-1][1])*KY; cum.push(cum[i-1]+Math.hypot(dx,dy));}
+  for(const b of BR) b.s=locate(b.lon,b.lat).s;
+}
+function locate(lon,lat){
+  let best={off:Infinity,s:0};
+  for(let i=0;i<route.length-1;i++){
+    const ax=route[i][0]*KX, ay=route[i][1]*KY, bx=route[i+1][0]*KX, by=route[i+1][1]*KY, px=lon*KX, py=lat*KY;
+    const dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy; let t=L?((px-ax)*dx+(py-ay)*dy)/L:0; t=Math.max(0,Math.min(1,t));
+    const d=Math.hypot(px-ax-t*dx, py-ay-t*dy);
+    if(d<best.off) best={off:d,s:cum[i]+t*Math.sqrt(L)};
+  }
+  return best;
+}
+// historical pace: minutes from start as a function of chainage (piecewise linear through manual figures)
+function man(s){
+  const P=[[0,0],...BR.map(b=>[b.s,b.man])];
+  for(let i=1;i<P.length;i++) if(s<=P[i][0]) return P[i-1][1]+(s-P[i-1][0])/(P[i][0]-P[i-1][0])*(P[i][1]-P[i-1][1]);
+  const a=P[P.length-2], b=P[P.length-1]; return b[1]+(s-b[0])*(b[1]-a[1])/(b[0]-a[0]);
+}
+setRoute(ROUTE0.split(' ').map(p=>p.split(',').map(Number)));
+
+/* ---------- state ---------- */
+const ves=new Map(), seen=new Set();
+const st={events:0,live:0,cached:0,lastRx:0,lastAis:0,conn:'connecting',welcome:null,filter:store.get('filter','all')};
+let leadMmsi=null;
+const lead={fix:null,last:null,state:'none',vAlong:null,passed:{},updates:0};
+let visual=store.get('visual',[]);
+if(!Array.isArray(visual)) visual=[];
+
+/* ---------- map ---------- */
+const map=L.map('map',{preferCanvas:true,zoomControl:false,attributionControl:true}).setView([26.155,-80.108],13);
+L.control.zoom({position:'topright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'darktiles',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · AIS: Open Waters, AISHub, aisstream.io'}).addTo(map);
+const routeLine=L.polyline(route.map(p=>[p[1],p[0]]),{color:'#ffc531',weight:4,opacity:.75,dashArray:'8 6',interactive:false}).addTo(map);
+const bridgeLayer=L.layerGroup().addTo(map);
+function drawBridges(){
+  bridgeLayer.clearLayers();
+  L.circleMarker([route[0][1],route[0][0]],{radius:6,color:'#3ddc97',fillColor:'#3ddc97',fillOpacity:1,weight:2}).bindTooltip('Start · Stranahan House 6:00 PM',{permanent:true,direction:'left',className:'bl'}).addTo(bridgeLayer);
+  for(const b of BR){
+    L.circleMarker([b.lat,b.lon],{radius:b.me?9:6,color:b.me?'#ff7ab6':'#eef2fb',weight:3,fillColor:'#070d1a',fillOpacity:1}).bindTooltip((b.me?'You · ':'')+b.name,{permanent:true,direction:'right',className:'bl'+(b.me?' me':'')}).addTo(bridgeLayer);
+  }
+  const e=route[route.length-1];
+  L.circleMarker([e[1],e[0]],{radius:5,color:'#93a3c2',fillColor:'#93a3c2',fillOpacity:1}).bindTooltip('Finish · Lake Santa Barbara',{direction:'right',className:'bl'}).addTo(bridgeLayer);
+}
+drawBridges();
+const TFR_ON=D(20,30), TFR_OFF=Date.UTC(2026,11,13,22,30);
+L.circle([26.679722,-80.0575],{radius:55560,color:'#ff4d5e',weight:2,dashArray:'6 6',fill:false,interactive:false}).addTo(map);
+L.circle([26.197222,-80.170833],{radius:3704,color:'#3ddc97',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).bindTooltip('FXE exclusion (2 NM)',{className:'bl'}).addTo(map);
+const vLayer=L.layerGroup().addTo(map);
+const fitRoute=()=>map.fitBounds(routeLine.getBounds(),{padding:[20,20]});
+fitRoute();
+$('bFit').onclick=fitRoute;
+$('bMe').onclick=()=>map.setView([26.1899,-80.1029],15);
+
+function named(m){return m===leadMmsi||ENTRIES.some(e=>e.mmsi===m)}
+function vStyle(v){
+  const age=Date.now()-v.posT, isLead=v.mmsi===leadMmsi, isNamed=named(v.mmsi);
+  const c=isLead?'#ff4d5e':isNamed?'#ffc531':'#6fb7ff';
+  const fresh=!v.cached&&age<STALE_MS;
+  return {radius:isLead?10:isNamed?7:4.5,color:c,weight:isLead||isNamed?2.5:1.5,fillColor:c,fillOpacity:fresh?.9:0,opacity:age>OLD_MS?.3:fresh?1:.7};
+}
+function popupHtml(v){
+  const age=Date.now()-v.posT, p=locate(v.lon,v.lat);
+  const ex=v.mmsi===EXCLUDE, isLead=v.mmsi===leadMmsi;
+  const status=v.cached?'<span class="tag stale">cached / replay</span>':age>STALE_MS?'<span class="tag stale">stale</span>':'<span class="tag ais">live ping</span>';
+  return `<b>${esc(v.name||'Unknown name')}</b><br>MMSI <b>${esc(v.mmsi)}</b> ${status}<br>`+
+   `AIS time ${esc(ts(v.posT))} EST (${esc(ago(age))} ago)<br>`+
+   `SOG ${v.sog==null?'n/a':esc(v.sog.toFixed(1))+' kn'} · COG ${v.cog==null?'n/a':esc(v.cog.toFixed(0))+'°'}<br>`+
+   `<span class="mute">${esc(v.msgType)} · ${esc(v.src||'')}<br>${p.off<300?'On route, '+esc((p.s/1000).toFixed(2))+' km from start':'Off route ('+esc(Math.round(p.off))+' m)'}</span>`+
+   (ex?'<br><span class="mute">Local namesake, excluded from the lead estimate</span>':isLead?'<br><b style="color:#ff4d5e">Current lead MMSI</b>':`<button data-lead="${esc(v.mmsi)}">Use as verified lead MMSI</button>`);
+}
+function drawVessel(v){
+  const show=st.filter==='all'||named(v.mmsi);
+  if(!v.mk){v.mk=L.circleMarker([v.lat,v.lon],vStyle(v));v.mk.bindPopup(()=>popupHtml(v));}
+  else {v.mk.setLatLng([v.lat,v.lon]);v.mk.setStyle(vStyle(v));}
+  if(show&&!vLayer.hasLayer(v.mk)) vLayer.addLayer(v.mk);
+  if(!show&&vLayer.hasLayer(v.mk)) vLayer.removeLayer(v.mk);
+  if(v.mmsi===leadMmsi&&v.mk.bringToFront) v.mk.bringToFront();
+}
+const redrawAll=()=>{for(const v of ves.values()) if(v.posT) drawVessel(v)};
+map.on('popupopen',e=>{const b=e.popup.getElement().querySelector('button[data-lead]');if(b)b.onclick=()=>{setLead(b.dataset.lead);map.closePopup()}});
+
+function setFilter(f){st.filter=f;store.set('filter',f);$('fNamed').setAttribute('aria-pressed',f==='named');$('fAll').setAttribute('aria-pressed',f==='all');redrawAll()}
+$('fNamed').onclick=()=>setFilter('named');$('fAll').onclick=()=>setFilter('all');setFilter(st.filter);
+
+/* ---------- AIS ingest ---------- */
+function ingest(e,rx=Date.now()){
+  if(!e||e.type!=='event') return;
+  st.events++; st.lastRx=rx;
+  if(e.id){const k=e.id+'|'+e.time; if(seen.has(k)) return; seen.add(k); if(seen.size>50000) seen.clear();}
+  const m=e.message||{}; const mmsi=String(e.mmsi||m.UserID||''); if(!/^\d{9}$/.test(mmsi)) return;
+  let v=ves.get(mmsi); if(!v){v={mmsi};ves.set(mmsi,v)}
+  const nm=(m.Name||(m.ReportA&&m.ReportA.Name)||'').replace(/@+$/,'').trim();
+  if(nm) v.name=nm;
+  if(!POS.has(e.msg_type)||typeof m.Sog!=='number'){ if(v.mk) v.mk.setStyle(vStyle(v)); return; } // static/other: never a ping
+  const lat=+m.Latitude, lon=+m.Longitude;
+  if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)) return;
+  const t=Date.parse(e.time); if(!isFinite(t)) return;
+  if(v.posT&&t<=v.posT) return; // not newer than what we hold: never a new ping
+  const cached=e.synthesized===true||(rx-t)>CACHED_MS;
+  Object.assign(v,{lat,lon,posT:t,sog:m.Sog>=102.2?null:m.Sog,cog:(m.Cog>=360||m.Cog<0)?null:m.Cog,src:e.source,msgType:e.msg_type,cached});
+  if(cached) st.cached++; else {st.live++; st.lastAis=Math.max(st.lastAis,t);}
+  drawVessel(v);
+  if(mmsi===leadMmsi&&mmsi!==EXCLUDE) leadPing(v,rx);
+  schedule();
+}
+function leadPing(v,rx){
+  const p=locate(v.lon,v.lat);
+  lead.last={t:v.posT,s:p.s,off:p.off,sog:v.sog,cached:v.cached};
+  if(v.cached){lead.state='cached';return}
+  if(p.off>300){lead.state='offroute';return}
+  if(v.posT<PARADE_GATE){lead.state='prestart';return}
+  const prev=lead.fix;
+  if(prev&&p.s<prev.s-25){lead.state='reversing';return}
+  if(v.sog==null||v.sog<0.5){lead.state='stationary';return}
+  if(prev&&v.posT-prev.t>=15000){const a=(p.s-prev.s)/((v.posT-prev.t)/1000); if(a>=0&&a<8) lead.vAlong=lead.vAlong==null?a:.6*lead.vAlong+.4*a;}
+  if(prev) for(const b of BR) if(prev.s<b.s&&p.s>=b.s&&!lead.passed[b.id]) lead.passed[b.id]=prev.t+(b.s-prev.s)/(p.s-prev.s)*(v.posT-prev.t);
+  if(!prev) for(const b of BR) if(p.s>=b.s&&!lead.passed[b.id]) lead.passed[b.id]=null;
+  lead.fix={t:v.posT,s:p.s,sog:v.sog}; lead.state='tracking'; lead.updates++;
+}
+function aisSpeed(){ // m/s
+  const s=lead.fix.sog*0.514444; const v=lead.vAlong!=null?.5*lead.vAlong+.5*s:s;
+  return Math.max(0.5,Math.min(6,v));
+}
+
+/* ---------- ETA model ---------- */
+function anchor(){
+  const c=[];
+  if(lead.fix) c.push({kind:'ais',t:lead.fix.t,s:lead.fix.s});
+  for(const r of visual){const b=BR.find(x=>x.id===r.id); if(b) c.push({kind:'visual',t:r.t,s:b.s,b});}
+  c.sort((a,b)=>b.t-a.t); return c[0]||null;
+}
+function compute(now=Date.now()){
+  const a=anchor();
+  const reliable=a&&(a.kind==='visual'||now-a.t<=FRESH_MS);
+  const rows=BR.map(b=>{
+    const r={b};
+    if(!a) return r;
+    const vis=visual.filter(x=>x.id===b.id).sort((x,y)=>y.t-x.t)[0];
+    if(b.s<=a.s+1){ r.passed=true; r.passT=vis?vis.t:lead.passed[b.id]??null; r.passKind=vis?'visual':'ais'; return r; }
+    const hist=a.t+(man(b.s)-man(a.s))*60000;
+    if(a.kind==='ais'){ r.eta=a.t+(b.s-a.s)/aisSpeed()*1000; r.hist=hist; } else r.eta=hist;
+    r.kind=a.kind; r.reliable=reliable; return r;
+  });
+  return {a,reliable,rows};
+}
+
+/* ---------- render ---------- */
+let pend=false; function schedule(){if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;render()})}}
+const STATE_TXT={none:'',cached:'Latest lead position is cached or replayed, so it is ignored for ETAs.',offroute:'The lead is more than 300 m off the parade route, so ETAs are not updated.',prestart:'The lead ping is from before 5:30 PM, so it is not used for ETAs.',reversing:'The lead moved backward along the route, so the ping was ignored.',stationary:'The lead is not moving (under 0.5 kn). ETAs are held and will slip.',tracking:'Tracking the lead on its live AIS pings.'};
+function render(){
+  const now=Date.now(); const {a,reliable,rows}=compute(now);
+  // header
+  const com=rows[rows.length-1]; let big, sub;
+  if(com.passed){ big=com.passT?t1(com.passT):'Passed'; sub=`<span class="tag ${com.passKind==='visual'?'vis':'ais'}">${com.passKind==='visual'?'Visual':'AIS'}</span> Lead has passed Commercial`; }
+  else if(a&&reliable){ big='~'+t1(com.eta); sub=`<span class="tag ${a.kind==='ais'?'ais':'vis'}">${a.kind==='ais'?'AIS projection':'From visual sighting'}</span> ${esc(inMin(com.eta-now))}`+(a.kind==='ais'?`<br>${esc(((BR[3].s-a.s)/1609.34).toFixed(1))} mi down-route · fix ${esc(ago(now-a.t))} ago`:`<br>sighting at ${esc(t1(a.t))}`); }
+  else { big=win(BR[3].win); sub='<span class="tag est">Planning window · estimate</span><br>'+(a?'<span class="tag stale">Lead fix stale</span> last fix '+esc(ago(now-a.t))+' ago':'No reliable lead fix yet'); }
+  $('hBig').textContent=big; $('hSub').innerHTML=sub;
+  // TFR status
+  const on=now>=TFR_ON&&now<TFR_OFF;
+  $('tfr').innerHTML=(on?'<span class="tag stale">TFR ACTIVE</span> ':now<TFR_ON?'<span class="tag est">TFR '+esc(inMin(TFR_ON-now))+'</span> ':'<span class="tag">TFR ended</span> ')+'<b>FDC 6/2800</b>: no UAS within 30 NM of West Palm Beach (dashed red ring), 8:30 PM Sat to 5:30 PM Sun. <b>Commercial Blvd is inside.</b> <a href="https://tfr.faa.gov/tfr3/?page=detail_6_2800">FAA</a>';
+  // bridges
+  $('bridges').innerHTML=rows.map(r=>{
+    const b=r.b; let eta;
+    if(r.passed) eta=`<span class="v">${r.passT?'Passed '+esc(t1(r.passT)):'Passed'}</span><span class="k">${r.passKind==='visual'?'visual':'AIS'}</span>`;
+    else if(r.eta!=null) eta=`<span class="v eta" ${r.reliable?'':'style="color:var(--mute)"'}>~${esc(t1(r.eta))}</span><span class="k">${r.kind==='ais'?'AIS live pace':'visual + hist. pace'}${r.hist!=null?' · hist. pace '+esc(t1(r.hist)):''}${r.reliable?'':' · stale'}</span>`;
+    else eta='<span class="v" style="color:var(--mute)">—</span><span class="k">no lead fix</span>';
+    return `<div class="br ${b.me?'me':''} ${r.passed?'passed':''}"><div><div class="nm">${b.me?'Commercial Blvd (you)':esc(b.name)}</div><span class="k">${esc((b.s/1000).toFixed(2))} km from start</span></div>`+
+      `<div><span class="k">Planning window <span class="tag est">est.</span></span><span class="v">${esc(win(b.win))}</span><span class="k" style="margin-top:4px">Lead ETA</span>${eta}</div>`+
+      `<div><span class="k">Road closed <span class="tag road">road</span></span><span class="v road">${esc(win(b.road))}</span></div></div>`;
+  }).join('');
+  let ls=leadMmsi?`Lead MMSI <b>${esc(leadMmsi)}</b>`:'No lead MMSI set. ETAs come from visual sightings and planning windows only.';
+  if(leadMmsi){const v=ves.get(leadMmsi); ls+=v&&v.posT?` · last AIS ${esc(ts(v.posT))} (${esc(ago(now-v.posT))} ago)${v.sog!=null?' · '+esc(v.sog.toFixed(1))+' kn':''}`:' · not heard on AIS yet';
+    if(STATE_TXT[lead.state]) ls+='<br>'+STATE_TXT[lead.state]; if(lead.fix) ls+=` · ${lead.updates} valid ping${lead.updates===1?'':'s'} used`;}
+  $('leadState').innerHTML=ls;
+  // entries
+  $('entList').innerHTML=ENTRIES.map(e=>{
+    const m=e.lead?leadMmsi:e.mmsi, v=m&&ves.get(m);
+    let s='<span class="mute">no MMSI</span>';
+    if(m){ if(v&&v.posT){const p=locate(v.lon,v.lat), age=now-v.posT; s=`${v.cached?'<span class="tag stale">cached</span>':age>STALE_MS?'<span class="tag stale">stale</span>':'<span class="tag ais">live</span>'} ${esc(t1(v.posT))}<br><span class="mute">${v.sog!=null?esc(v.sog.toFixed(1))+' kn · ':''}${p.off<300?esc((p.s/1000).toFixed(1))+' km along route':'off route'}</span>`;}
+      else s='<span class="mute">not heard yet</span>'; }
+    return `<div class="ent"><div><b>${esc(e.name)}</b>${e.role?' <span class="tag">'+esc(e.role)+'</span>':''}<br><span class="mute">${m?'MMSI '+esc(m)+(e.lead?' (entered by you)':''):''}${e.note?(m?' · ':'')+esc(e.note):''}</span></div><div class="st">${s}</div></div>`;
+  }).join('');
+  // chips
+  const cc={connecting:['warn','AIS connecting…'],open:['ok','AIS live'],quiet:['warn','AIS quiet >90 s'],reconnecting:['warn','AIS reconnecting…'],closed:['bad','AIS down, retrying'],offline:['bad','Device offline']}[st.conn]||['warn',st.conn];
+  setChip('cConn',cc[0],cc[1]+(st.welcome?'':''));
+  if(st.lastAis){const age=now-st.lastAis; setChip('cLast',age<60e3?'ok':age<STALE_MS?'warn':'bad','last ping '+ts(st.lastAis)+(age>=60e3?' · stale':''));}
+  else setChip('cLast',st.cached?'warn':'',st.cached?'snapshot only (cached)':'no AIS yet');
+  $('cNow').lastChild.textContent=ts(now)+' EST';
+}
+function setChip(id,cls,txt){const c=$(id);c.className='chip '+cls;c.lastChild.textContent=txt}
+
+/* ---------- lead MMSI ---------- */
+function setLead(m,quiet){
+  const msg=$('leadMsg'); msg.className='msg';
+  if(m==null||m===''){leadMmsi=null;store.set('lead',null);$('leadIn').value='';resetLead();if(!quiet){msg.textContent='Lead MMSI cleared.';}redrawAll();schedule();return true}
+  m=String(m).trim();
+  if(!/^\d{9}$/.test(m)){msg.className='msg err';msg.textContent='An MMSI is exactly 9 digits.';return false}
+  if(m===EXCLUDE){msg.className='msg err';msg.textContent='338142839 is the local namesake (older trawler). It is excluded from the lead estimate.';return false}
+  const prev=leadMmsi; leadMmsi=m; store.set('lead',m); $('leadIn').value=m; if(prev!==m) resetLead();
+  const v=ves.get(m);
+  if(m===UNASSUMED){msg.className='msg wrn';msg.textContent='Set to 338525866 (LAST MANGO II). This is not confirmed as the parade boat, so use it only if you verified it.';}
+  else if(!quiet){msg.className='msg okm';msg.textContent='Lead MMSI set'+(v&&v.name?' ('+v.name+')':'')+'. ETAs update on its next valid moving ping.';}
+  if(v&&v.posT&&!v.cached&&Date.now()-v.posT<CACHED_MS) leadPing(v);
+  redrawAll(); schedule(); return true;
+}
+function resetLead(){lead.fix=null;lead.last=null;lead.state='none';lead.vAlong=null;lead.passed={};lead.updates=0}
+$('leadForm').onsubmit=e=>{e.preventDefault();setLead($('leadIn').value)};
+$('leadClr').onclick=()=>setLead(null);
+
+/* ---------- visual confirmation ---------- */
+const dlg=$('dlg');
+function hhmmss(ms){const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(ms);const g=t=>p.find(x=>x.type===t).value;return g('hour')+':'+g('minute')+':'+g('second')}
+function renderVis(){
+  $('visList').innerHTML=visual.length?visual.slice().sort((a,b)=>a.t-b.t).map(r=>`<li class="row" style="justify-content:space-between"><span><b>${esc(BR.find(b=>b.id===r.id)?.name||r.id)}</b> at ${esc(ts(r.t))}</span><button type="button" class="ghost" data-del="${esc(r.k)}">Remove</button></li>`).join(''):'<li class="mute">None yet</li>';
+  for(const b of $('visList').querySelectorAll('[data-del]')) b.onclick=()=>{visual=visual.filter(x=>String(x.k)!==b.dataset.del);store.set('visual',visual);renderVis();schedule()};
+}
+$('visBr').innerHTML=BR.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+$('fab').onclick=()=>{
+  const {a}=compute(); const next=BR.find(b=>!a||b.s>a.s+1)||BR[BR.length-1];
+  $('visBr').value=next.id; $('visT').value=hhmmss(Date.now()); $('visMsg').textContent=''; renderVis();
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+};
+$('visCancel').onclick=()=>dlg.close();
+$('visForm').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('visT').value; const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(v);
+  if(!m){$('visMsg').className='msg err';$('visMsg').textContent='Enter a time.';return}
+  const t=Date.UTC(2026,11,12,+m[1]+5,+m[2],+(m[3]||0));
+  if(t>Date.now()+120e3){$('visMsg').className='msg err';$('visMsg').textContent='That time is in the future.';return}
+  visual.push({id:$('visBr').value,t,k:Date.now()}); store.set('visual',visual);
+  $('visMsg').className='msg okm';$('visMsg').textContent='Recorded. Downstream ETAs recalculated.'; renderVis(); render();
+  setTimeout(()=>dlg.open&&dlg.close(),700);
+};
+
+/* ---------- static lists ---------- */
+$('staging').innerHTML=STAGING.map(s=>`<li class="row" style="justify-content:space-between"><b>${esc(s[0])}</b><span><span class="tag road">road</span> closed ${esc(s[1])} · open ${esc(s[2])}</span></li>`).join('');
+$('camGrid').innerHTML=CAMS.map((c,i)=>`<div class="cam"><div class="ratio" id="cam${i}" style="background-image:url('https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg')"><button type="button" data-cam="${i}">▶ Load ${esc(c.t)}</button></div><div class="cap"><b>${esc(c.t)}</b> <span class="mute">· ${esc(c.by)}</span><br><span class="mute">${esc(c.note)}</span><br>${c.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join(' · ')}</div></div>`).join('');
+for(const b of document.querySelectorAll('[data-cam]')) b.onclick=()=>{const c=CAMS[b.dataset.cam];const f=document.createElement('iframe');f.src=c.src;f.title=c.t;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f)};
+
+/* ---------- official route KML (live) ---------- */
+fetch(KML_URL).then(r=>r.ok?r.text():Promise.reject(r.status)).then(x=>{
+  const doc=new DOMParser().parseFromString(x,'application/xml');
+  const ls=[...doc.getElementsByTagName('LineString')][0]; if(!ls) throw 0;
+  const pts=ls.getElementsByTagName('coordinates')[0].textContent.trim().split(/\s+/).map(p=>p.split(',').slice(0,2).map(Number)).filter(p=>p.every(isFinite));
+  if(pts.length<10) throw 0;
+  setRoute(pts); routeLine.setLatLngs(pts.map(p=>[p[1],p[0]])); drawBridges();
+  $('routeSrc').textContent='loaded live from the official KML'; schedule();
+}).catch(()=>{$('routeSrc').textContent='embedded copy taken from the official KML at 3:39 PM Dec 12; live load failed'});
+
+/* ---------- AIS connection ---------- */
+let es=null, retry=0, retryT=null;
+function connect(){
+  clearTimeout(retryT); try{es&&es.close()}catch{}
+  if(navigator.onLine===false){st.conn='offline';schedule();return}
+  st.conn='connecting'; schedule();
+  es=new EventSource(AIS_URL);
+  es.onopen=()=>{st.conn='open';retry=0;st.openAt=Date.now();schedule()};
+  es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch{return}
+    if(d.type==='welcome'){st.welcome=d;return}
+    if(st.conn!=='open'){st.conn='open'} ingest(d)};
+  es.onerror=()=>{ if(es.readyState===2){st.conn='closed';const w=Math.min(60,5*2**retry++);retryT=setTimeout(connect,w*1000)} else st.conn='reconnecting'; schedule()};
+}
+setInterval(()=>{
+  const now=Date.now();
+  if(es&&es.readyState===1){ const q=now-(st.lastRx||st.openAt||now); if(q>180e3) connect(); else if(q>90e3) st.conn='quiet'; else if(st.conn==='quiet') st.conn='open'; }
+  for(const v of ves.values()) if(v.mk) v.mk.setStyle(vStyle(v));
+  render();
+},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!es||es.readyState===2)) connect()});
+addEventListener('online',connect); addEventListener('offline',()=>{st.conn='offline';schedule()});
+
+/* ---------- init ---------- */
+const q=new URLSearchParams(location.search).get('lead');
+const saved=q||store.get('lead',null);
+if(saved) setLead(saved,true);
+const hh=()=>document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px'); hh(); addEventListener('resize',hh);
+render(); connect();
+window.wf={ingest,setLead,compute,locate,ves,lead,st,BR,get visual(){return visual},set visual(v){visual=v}};
+}
+</script>
+</body>
+</html>
